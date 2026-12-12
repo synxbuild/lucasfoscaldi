@@ -3349,23 +3349,44 @@
     white-space: nowrap;
   }
 
-  .lf-nav__cuenta {
-    margin: 0;
-    font-family: var(--lf-num);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--lf-paper);
-    font-variant-numeric: tabular-nums lining-nums;
+  /* Contador de la sección 2 en miniatura: misma grilla de 4 casilleros con
+     filete, número en Helvetica Now y etiqueta en versalitas debajo. Ancho fijo
+     por casillero: nada se mueve cuando cambian los dígitos. */
+  .lf-contador--mini {
+    flex: none;
+    grid-template-columns: repeat(4, 2.6rem);
   }
 
-  /* Cada grupo con ancho fijo en ch: nada se mueve cuando cambian los dígitos. */
-  .lf-nav__cuenta > span {
-    display: inline-block;
-    min-width: 3ch;
-    text-align: right;
+  .lf-contador--mini > div {
+    padding: 0.3rem 0 0.28rem;
+  }
+
+  .lf-contador--mini .lf-contador__n {
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+  }
+
+  .lf-contador--mini .lf-contador__u {
+    display: block;
+    margin-top: 0.18rem;
+    font-size: 0.4375rem;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    opacity: 0.7;
+  }
+
+  @media (min-width: 48rem) {
+    .lf-contador--mini {
+      grid-template-columns: repeat(4, 3rem);
+    }
+
+    .lf-contador--mini .lf-contador__n {
+      font-size: 1.1875rem;
+    }
+
+    .lf-contador--mini .lf-contador__u {
+      font-size: 0.5rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

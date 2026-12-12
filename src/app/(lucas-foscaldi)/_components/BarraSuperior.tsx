@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HERO, NAV } from "../content";
+import { HERO, NAV, REGISTRO } from "../content";
 import { Grano } from "./Grano";
 import { useRegistroPopup } from "./RegistroPopup";
 import { dos, useCuentaRegresiva } from "./useCuentaRegresiva";
@@ -81,7 +81,13 @@ export function BarraSuperior() {
     };
   }, [mostrar]);
 
-  const s = NAV.sufijos;
+  const u = REGISTRO.contadorUnidades;
+  const celdas = [
+    { clave: "d", etiqueta: u.d },
+    { clave: "h", etiqueta: u.h },
+    { clave: "m", etiqueta: u.m },
+    { clave: "s", etiqueta: u.s },
+  ] as const;
   return (
     <div className="lf-nav" data-visible={mostrar} role="region" aria-label={NAV.aria} inert={!mostrar}>
       <Grano />
@@ -89,10 +95,16 @@ export function BarraSuperior() {
         <p className="lf-wordmark lf-nav__marca">{HERO.marca}</p>
         {valores && !terminado ? (
           <>
-            <p className="lf-nav__cuenta" aria-hidden="true">
-              <span>{dos(valores.d)}{s.d}</span> <span>{dos(valores.h)}{s.h}</span>{" "}
-              <span>{dos(valores.m)}{s.m}</span> <span>{dos(valores.s)}{s.s}</span>
-            </p>
+            {/* Misma pieza que el contador de la sección 2 (.lf-contador), en
+                miniatura: casilleros con filete, número y etiqueta debajo. */}
+            <div className="lf-contador lf-contador--mini" aria-hidden="true">
+              {celdas.map((celda) => (
+                <div key={celda.clave}>
+                  <span className="lf-contador__n">{dos(valores[celda.clave])}</span>
+                  <span className="lf-label lf-contador__u">{celda.etiqueta}</span>
+                </div>
+              ))}
+            </div>
             <p className="sr-only">{NAV.cuentaAria(valores.d, valores.h, valores.m)}</p>
           </>
         ) : null}

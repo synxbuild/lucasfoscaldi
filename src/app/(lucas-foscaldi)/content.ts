@@ -368,8 +368,6 @@ export const NAV = {
   /** Texto estático para lectores de pantalla (no se anuncia cada segundo). */
   cuentaAria: (d: number, h: number, m: number) =>
     `Faltan ${d} ${d === 1 ? "día" : "días"}, ${h} ${h === 1 ? "hora" : "horas"} y ${m} ${m === 1 ? "minuto" : "minutos"} para la masterclass`,
-  /** Sufijos compactos: 03d 05h 43m 12s. */
-  sufijos: { d: "d", h: "h", m: "m", s: "s" },
 };
 
 export const THANKS = {
