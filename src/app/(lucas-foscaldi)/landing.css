@@ -751,7 +751,7 @@
   .lf-wordmark {
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.32em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
@@ -1005,18 +1005,43 @@
       line-height: 1.14;
     }
 
+    /* La cifra baja al tamaño del texto (un poco mayor, para igualar la altura
+       de las mayúsculas de la serif) y se destaca con un resaltado de papel:
+       se lee como parte de la frase en vez de competir con ella. */
+    .lf-titular__cifra {
+      align-items: center;
+      gap: 0.22em;
+      margin-block: 0.28em 0.32em;
+      padding: 0.1em 0.34em 0.06em;
+      font-size: min(8vw, calc((100vw - 2 * var(--lf-gutter)) / 10.5), 4.6svh);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--lf-ink);
+      background: var(--lf-paper);
+      border-radius: 3px;
+      box-shadow: 0 6px 22px -10px rgb(0 0 0 / 0.7);
+    }
+
+    .lf-titular__usd {
+      font-size: 0.62em;
+      margin-top: 0;
+      padding-right: 0;
+      letter-spacing: 0.04em;
+    }
+
+    /* Sobre el resaltado, la cifra va en tinta lisa (sin la ola de grises). */
+    .lf-titular__cifra .lf-cifra__vivo {
+      background-image: none;
+      color: var(--lf-ink);
+      -webkit-text-fill-color: var(--lf-ink);
+    }
+
+    /* El manuscrito queda arriba del video, sin pisarlo, para que se lea. */
     .lf-titular__enfasis {
-      position: relative;
-      z-index: 3;
-      margin-top: 0.1em;
-      /* Sube el video hasta que el centro de la línea quede sobre su borde. */
-      margin-bottom: calc(-0.72em - var(--lf-hueco));
+      margin-top: 0.2em;
       font-size: min(7.6vw, 4.4svh);
       -webkit-text-stroke: 0.35px currentColor;
       color: var(--lf-paper);
-      mix-blend-mode: difference;
-      text-shadow: none;
-      pointer-events: none;
     }
   }
 
@@ -3233,8 +3258,8 @@
       object-position: 50% 62%;
     }
 
-    /* Velo suave solo en celular: el titular ("Director de Marca Personal")
-       no se leía sobre la foto. Más denso arriba, donde va el texto. */
+    /* Velo solo en celular, oscuro arriba (donde va la promesa) y que se
+       desvanece hacia abajo: la parte de abajo de la foto queda tal cual. */
     .lf-hero__bg::after {
       content: "";
       position: absolute;
@@ -3242,9 +3267,10 @@
       pointer-events: none;
       background: linear-gradient(
         to bottom,
-        rgb(9 9 9 / 0.55) 0%,
-        rgb(9 9 9 / 0.4) 45%,
-        rgb(9 9 9 / 0.25) 100%
+        rgb(9 9 9 / 0.82) 0%,
+        rgb(9 9 9 / 0.72) 30%,
+        rgb(9 9 9 / 0.35) 48%,
+        rgb(9 9 9 / 0) 65%
       );
     }
 
