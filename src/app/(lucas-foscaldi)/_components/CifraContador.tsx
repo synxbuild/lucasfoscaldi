@@ -26,6 +26,17 @@ const LIMITE_HIDRATACION_MS = 2300;
 const RETRASO_MS = 150;
 
 const conPuntos = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+/* El punto de miles va en su propio <span> para darle espacio y peso (ver
+   .lf-cifra__punto). Solo dígitos y puntos: seguro como innerHTML. */
+const conmarcado = (n: number) => conPuntos(n).replace(/\./g, '<span class="lf-cifra__punto">.</span>');
+function Marcado({ texto }: { texto: string }) {
+  return texto.split(".").map((parte, i) => (
+    <span key={i} style={{ display: "contents" }}>
+      {i > 0 ? <span className="lf-cifra__punto">.</span> : null}
+      {parte}
+    </span>
+  ));
+}
 /* Ease-out cúbico: arranca rápido y frena suave al final. */
 const desacelera = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -42,7 +53,7 @@ export function CifraContador({ valor }: { valor: number }) {
     let raf = 0;
     let inicio = 0;
     const desde = 0;
-    nodo.textContent = conPuntos(desde);
+    nodo.innerHTML = conmarcado(desde);
     /* Hasta acá el número estaba oculto (ver .lf-cifra en el CSS): así nunca
        se ve "10.000" → "9.000" de golpe al hidratar. */
     if (nodo.parentElement) nodo.parentElement.dataset.listo = "true";
@@ -50,7 +61,7 @@ export function CifraContador({ valor }: { valor: number }) {
     const paso = (ahora: number) => {
       if (!inicio) inicio = ahora;
       const t = Math.min(1, (ahora - inicio) / DURACION_MS);
-      nodo.textContent = conPuntos(Math.round(desde + desacelera(t) * (valor - desde)));
+      nodo.innerHTML = conmarcado(Math.round(desde + desacelera(t) * (valor - desde)));
       if (t < 1) raf = requestAnimationFrame(paso);
     };
     const espera = window.setTimeout(() => {
@@ -60,7 +71,7 @@ export function CifraContador({ valor }: { valor: number }) {
     return () => {
       window.clearTimeout(espera);
       cancelAnimationFrame(raf);
-      nodo.textContent = final;
+      nodo.innerHTML = conmarcado(valor);
     };
   }, [valor, final]);
 
@@ -68,10 +79,10 @@ export function CifraContador({ valor }: { valor: number }) {
     <span className="lf-cifra">
       <span className="sr-only">{final}</span>
       <span className="lf-cifra__fantasma" aria-hidden="true">
-        {final}
+        <Marcado texto={final} />
       </span>
       <span ref={ref} className="lf-cifra__vivo" aria-hidden="true">
-        {final}
+        <Marcado texto={final} />
       </span>
     </span>
   );

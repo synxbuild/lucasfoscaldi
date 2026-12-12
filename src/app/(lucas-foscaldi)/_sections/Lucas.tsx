@@ -16,7 +16,7 @@ import retrato from "../_assets/lucas-retrato.webp";
 */
 export function Lucas() {
   return (
-    <section id={ANCLAS.lucas} className="lf-lucas lf-section" aria-labelledby="lucas-titulo">
+    <section id={ANCLAS.lucas} className="lf-lucas lf-section" aria-labelledby="lucas-titulo" data-costura>
       <Grano variante="oscuro" />
       <div className="lf-wrap">
         <h2 id="lucas-titulo" className="lf-nombre">

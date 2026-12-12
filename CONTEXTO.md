@@ -443,3 +443,20 @@ hasta el final (`AjusteFinal`).
 | 16 | Carátulas de los 5 testimonios (fotograma del segundo 2 con ffmpeg) | `_assets/poster-*.webp`, `_assets/posters.ts` |
 | 17 | Cierre rediseñado: centrado, titular + línea manuscrita + CTA | `Final.tsx`, `.lf-final__*` |
 | 18 | CTA neumórfico (píldora con sombras internas, hover que las relaja y eleva, `:active` hundido, `:focus-visible` con anillo). Crédito Uiverse (adamgiebl, MIT) en `landing.css` | `.lf-cta` |
+
+### Pulido móvil tras las capturas del cliente (2026-12-12)
+
+| # | Cambio | Dónde |
+| --- | --- | --- |
+| 1 | Hero en celular: líneas de la promesa más grandes (`5.7vw`, interlineado 1.14) y el punto de "10.000" con cuerpo propio (`<span class="lf-cifra__punto">`; el contador escribe `innerHTML` numérico) | `landing.css` (`.lf-titular__linea`, `.lf-cifra__punto`), `CifraContador.tsx` |
+| 2 | "Director de Marca Personal" se monta sobre el borde superior de la ventana del video con `mix-blend-mode: difference` (solo < 768 px); mantiene la escritura | `.lf-titular__enfasis` |
+| 3 | Las fichas de horario y la nota ya no se ocultan en pantallas bajas (se quitaron las media queries de alto). CTA visible a 390×844 (602 px), 360×740 (540 px) y 375×667 (526 px); fichas a 753 / 694 / 672 px (en 375×667 caen justo bajo el pliegue) | `landing.css` |
+| 4 | "MIRÁ EL VIDEO" arriba a la izquierda del cuadro (abajo chocaba con los subtítulos) | `.lf-video__rotulo` |
+| 5 | Tablero de horas: las casillas sobrantes giran a blanco y se pliegan a ancho 0 (opacity + width), y se reabren cuando llega un nombre más largo; reduced-motion: sin transición | `[data-vacio]` en `.lf-hora__nombre .lf-flap`, `HoraPaises.tsx` |
+| 6 | Galería de viaje: ahora la mueve JS (`TiraGaleria.tsx`, rAF + transform, solo en pantalla). Toque/clic = pausa y color; arrastre = pausa + movimiento con inercia en bucle sin costura; segundo toque, botón "Pausar/Seguir" o salir de pantalla = reanuda y vuelve al blanco y negro. Botón con flechas del teclado en pausa. Reduced-motion: sin movimiento automático, se arrastra igual | `TiraGaleria.tsx`, `Tira.tsx`, `.lf-tira__*`, `content.ts` (`TIRA.control`) |
+| 7 | Menos negro sobre el titular de la galería (`.lf-tira` 1,25 rem arriba en celular). La barra flotante se esconde mientras el borde de un bloque `[data-costura]` (sección de Lucas, en papel) cruza la zona de la píldora | `BarraFija.tsx`, `Lucas.tsx` |
+| 8 | Cierre en celular: foto arriba a todo el ancho (540×440, recorte leve, ya no se amplía 2,5×), fundida con el negro por abajo; titular, línea manuscrita y botón centrados en el resto. Se quitó la banda negra previa (`.lf-alumnos` con menos padding inferior). La foto vive ahora dentro de `.lf-final__cierre` (en escritorio sigue absoluta a pantalla completa); `AjusteFinal` suma su alto cuando es `position: relative` | `Final.tsx`, `AjusteFinal.tsx`, `.lf-final__*` |
+
+Verificado con Chrome (emulación) a 390×844, 375×667, 360×740 y 1440×900;
+sin scroll horizontal. Falta probar el arrastre con un dedo real en iPhone.
+

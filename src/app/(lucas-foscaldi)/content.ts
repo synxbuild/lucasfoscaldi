@@ -251,6 +251,13 @@ export const TIRA = {
   /** H2 completo: "4 años viajando por el mundo como Director de Marca Personal". */
   titulo: { antes: "4 años viajando por el mundo como", enfasis: "Director de Marca Personal" },
   alt: "Lucas Foscaldi trabajando con clientes y marcas personales en distintos países.",
+  control: {
+    pausar: "Pausar",
+    seguir: "Seguir",
+    pausarAria: "Pausar la galería de fotos",
+    seguirAria: "Reanudar la galería de fotos",
+    ayuda: "Deslizá para ver más",
+  },
 };
 
 export const LUCAS = {

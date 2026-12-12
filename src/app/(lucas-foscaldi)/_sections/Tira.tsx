@@ -1,6 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { TIRA } from "../content";
 import { Escrito } from "../_components/Escrito";
+import { TiraGaleria } from "../_components/TiraGaleria";
 import v01 from "../_assets/viaje-01.webp";
 import v02 from "../_assets/viaje-02.webp";
 import v03 from "../_assets/viaje-03.webp";
@@ -16,9 +17,11 @@ import v13 from "../_assets/viaje-13.webp";
 
 /*
   4 · Transición fotográfica hacia la autoridad: dos filas que se desplazan en
-  sentidos opuestos, a velocidad lenta y constante (se pausan al pasar el
-  mouse). Con prefers-reduced-motion queda una fila quieta que se desliza a
-  mano. La foto de Dubái (viaje-12) se reserva para el cierre.
+  sentidos opuestos, a velocidad lenta y constante. Un toque las pausa (y pasan
+  a color), se pueden arrastrar en bucle y otro toque las reanuda; ver
+  TiraGaleria. Con prefers-reduced-motion no hay desplazamiento automático
+  pero se arrastra igual. La foto de Dubái (viaje-12) se reserva para el
+  cierre.
 */
 
 const FILA_A = [v01, v02, v03, v05, v07, v13];
@@ -44,16 +47,21 @@ export function Tira() {
           {TIRA.titulo.antes} <Escrito className="lf-it">{TIRA.titulo.enfasis}</Escrito>
         </h2>
       </div>
-      <div role="img" aria-label={TIRA.alt}>
-        <div className="lf-tira__fila">
-          <Set fotos={FILA_A} />
-          <Set fotos={FILA_A} oculto />
-        </div>
-        <div className="lf-tira__fila lf-tira__fila--b">
-          <Set fotos={FILA_B} />
-          <Set fotos={FILA_B} oculto />
-        </div>
-      </div>
+      <p className="sr-only">{TIRA.alt}</p>
+      <TiraGaleria
+        filaA={
+          <>
+            <Set fotos={FILA_A} />
+            <Set fotos={FILA_A} oculto />
+          </>
+        }
+        filaB={
+          <>
+            <Set fotos={FILA_B} />
+            <Set fotos={FILA_B} oculto />
+          </>
+        }
+      />
     </section>
   );
 }

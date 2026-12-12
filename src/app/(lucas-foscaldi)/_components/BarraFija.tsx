@@ -18,6 +18,10 @@ import { Cta } from "./Cta";
   - [data-barra="fin"]: marcador al final del contenido. Desde que entra en
     pantalla (y también después, cuando ya quedó arriba) se está viendo el
     cierre, que tiene su propio botón.
+  - [data-costura]: bloque de otro color (la sección en papel de Lucas). Se
+    esconde mientras el borde superior o inferior del bloque pasa por la zona
+    que ocupa la barra: así la píldora nunca queda a caballo de la costura
+    entre una sección oscura y una clara.
 */
 export function BarraFija() {
   const [visible, setVisible] = useState(false);
@@ -37,6 +41,15 @@ export function BarraFija() {
         const r = el.getBoundingClientRect();
         const enPantalla = r.bottom > 0 && r.top < alto;
         ocultar ||= el.dataset.barra === "fin" ? r.top < alto : enPantalla;
+      }
+      /* Zona que ocupa la barra: abajo en celular/tablet, arriba en escritorio. */
+      const zonaDesde = movil ? alto - 110 : -10;
+      const zonaHasta = movil ? alto + 10 : 80;
+      for (const el of document.querySelectorAll<HTMLElement>("[data-costura]")) {
+        const r = el.getBoundingClientRect();
+        for (const borde of [r.top, r.bottom]) {
+          if (borde > zonaDesde && borde < zonaHasta) ocultar = true;
+        }
       }
       setVisible(!ocultar);
     };

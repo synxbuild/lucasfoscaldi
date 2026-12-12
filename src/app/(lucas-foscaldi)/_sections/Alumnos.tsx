@@ -7,7 +7,7 @@ import { Escrito } from "../_components/Escrito";
 /* 6 · Testimonios en video de alumnos de Lucas (contenido de la landing publicada). */
 export function Alumnos() {
   return (
-    <section id={ANCLAS.alumnos} className="lf-section" aria-labelledby="alumnos-titulo">
+    <section id={ANCLAS.alumnos} className="lf-section lf-alumnos" aria-labelledby="alumnos-titulo">
       <div className="lf-wrap">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6 sm:mb-16">
           <div>

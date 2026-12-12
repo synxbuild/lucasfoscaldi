@@ -25,7 +25,15 @@ export function AjusteFinal() {
 
     const medir = () => {
       const estilo = getComputedStyle(cierre);
+      /* En celular la foto va en el flujo (position: relative) y ocupa lugar. */
+      const foto = final.querySelector<HTMLElement>(".lf-final__foto");
+      const fotoEstilo = foto ? getComputedStyle(foto) : null;
+      const alturaFoto =
+        foto && fotoEstilo && fotoEstilo.position === "relative"
+          ? foto.offsetHeight + parseFloat(fotoEstilo.marginBottom || "0")
+          : 0;
       const necesario =
+        alturaFoto +
         contenido.offsetHeight +
         parseFloat(estilo.paddingTop) +
         parseFloat(estilo.paddingBottom) +
