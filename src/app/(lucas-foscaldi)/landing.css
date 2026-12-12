@@ -51,9 +51,6 @@
     --lf-gutter: clamp(1.25rem, 4.2vw, 3.5rem);
     --lf-max: 84rem;
     --lf-section: clamp(5rem, 11vw, 9.5rem);
-    /* Cuánto se monta el video sobre el final del hero. El hero mide una
-       pantalla MÁS esto: así el video nunca asoma en la primera pantalla. */
-    --lf-solapa: clamp(7rem, 18vw, 13rem);
     --lf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     background: var(--lf-ink);
@@ -703,8 +700,10 @@
 
   .lf-hero {
     position: relative;
-    min-height: calc(100vh + var(--lf-solapa));
-    min-height: calc(100svh + var(--lf-solapa));
+    /* Una pantalla exacta: barra, promesa, video y CTA entran sin scroll. El
+       video ocupa el alto que sobra (ver .lf-hero__video). */
+    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     isolation: isolate;
@@ -721,8 +720,8 @@
      página en el borde inferior (donde se apoya el video), para que no quede un
      corte duro; no oscurece la imagen. */
   .lf-hero__bg {
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
-    mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
   }
 
   .lf-hero__bg img {
@@ -735,7 +734,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-block: 1.5rem;
+    padding-block: clamp(0.7rem, 2.4svh, 1.5rem);
     border-bottom: 1px solid var(--lf-line);
   }
 
@@ -753,18 +752,35 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    /* Abajo: la parte que tapa el video + aire. El contenido queda centrado
-       en la pantalla visible. */
-    padding-block: clamp(1.25rem, 4vh, 3rem) calc(var(--lf-solapa) + clamp(2rem, 7vh, 4.5rem));
+    min-height: 0;
+    padding-block: clamp(0.6rem, 2.2svh, 1.75rem) clamp(0.75rem, 2.6svh, 2rem);
   }
 
-  /* Barra superior: fecha + "En vivo" a la derecha. */
-  .lf-hero__evento {
+  /* Bloque compacto: promesa, video y CTA con huecos chicos e iguales. Lo que
+     sobra de alto queda arriba y abajo del bloque (centrado), nunca entre sus
+     piezas. El ancho de la ventana se calcula con el alto de la pantalla para
+     que el bloque entero entre en 100svh: en escritorio queda más angosta que
+     el contenido; en celular ocupa todo el ancho. */
+  .lf-hero__video {
+    --lf-barra: 2.5rem;
+    --lf-hueco: clamp(1rem, 2.6svh, 1.75rem);
+    flex: none;
+    width: 100%;
+    margin-block: var(--lf-hueco);
     display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    color: var(--lf-mist);
-    white-space: nowrap;
+    justify-content: center;
+  }
+
+  .lf-hero__video .lf-ventana {
+    width: min(100%, 62rem, calc((39svh - var(--lf-barra) - 1rem) * 16 / 9));
+    flex: none;
+  }
+
+  @media (max-width: 40rem) {
+    .lf-hero__video {
+      --lf-barra: 2.1rem;
+      --lf-hueco: 1rem;
+    }
   }
 
   /* ── Horarios del hero en fichas ── */
@@ -906,7 +922,7 @@
     display: block;
     /* El segundo término garantiza que "con pocos clientes como" (la línea más
        larga, ~13,6 em) entre en una sola línea en cualquier celular. */
-    font-size: min(clamp(1.55rem, 3.9vw, 3.35rem), calc((100vw - 2 * var(--lf-gutter)) / 14), 6.2vh);
+    font-size: min(clamp(1.05rem, 3.9vw, 3.35rem), calc((100vw - 2 * var(--lf-gutter)) / 14), 3.2svh);
     text-wrap: balance;
     max-width: 22ch;
   }
@@ -933,10 +949,10 @@
     /* El tope por alto (vh) solo actúa en pantallas anchas y bajas
        (notebooks): ahí el titular se achica para que el botón entre en la
        primera pantalla. En celulares y monitores grandes no cambia nada. */
-    font-size: min(clamp(4.6rem, 21vw, 12.5rem), 22vh);
+    font-size: min(clamp(3.2rem, 20vw, 12.5rem), 12.5svh);
     line-height: 0.82;
     letter-spacing: -0.035em;
-    margin-block: 0.12em 0.14em;
+    margin-block: 0.1em 0.1em;
     font-variant-numeric: lining-nums;
   }
 
@@ -957,18 +973,32 @@
     font-style: normal;
     font-weight: 400;
     text-transform: none;
-    font-size: min(clamp(2.3rem, 6.6vw, 5.4rem), 9vh);
+    font-size: min(clamp(1.6rem, 6.6vw, 5.4rem), 5svh);
     line-height: 1;
     letter-spacing: 0;
     text-wrap: balance;
   }
 
   .lf-hero__accion {
-    margin-top: clamp(2.75rem, 8vh, 5rem);
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
+    gap: clamp(0.5rem, 1.6svh, 1rem);
+  }
+
+  /* Pantallas bajas: primero se va lo accesorio (fichas de horario), después
+     la nota. El botón nunca sale de la primera pantalla. */
+  @media (max-height: 44rem) {
+    .lf-hero .lf-badges {
+      display: none;
+    }
+  }
+
+  @media (max-height: 33rem) {
+    .lf-hero__nota {
+      display: none;
+    }
   }
 
   /* "Acceso 100% gratuito · Clase en vivo": lo gratuito en papel y subrayado. */
@@ -1043,12 +1073,6 @@
 
   /* ───────────── 2. Video ───────────── */
 
-  .lf-video-zona {
-    position: relative;
-    z-index: 2;
-    margin-top: calc(-1 * var(--lf-solapa));
-  }
-
   /* Ventana de escritorio (estilo macOS) que enmarca el video. */
   .lf-ventana {
     max-width: 62rem;
@@ -1057,6 +1081,7 @@
     overflow: hidden;
     background: #1d1d1f;
     transform-origin: 50% 100%;
+    margin-inline: auto;
     box-shadow:
       0 0 0 1px var(--lf-line-strong),
       0 50px 120px -30px rgb(0 0 0 / 0.95),
@@ -1223,21 +1248,21 @@
     color: var(--lf-paper);
   }
 
-  /* La ventana del video entra inclinada hacia atrás (perspectiva 3D) y se
-     endereza al ritmo del scroll hasta quedar plana cuando su centro llega al
-     centro de la pantalla. Sin soporte de animation-timeline lo hace
+  /* La ventana vive en la primera pantalla: carga casi plana (leve inclinación
+     de 5°, solo para dar profundidad) y se aplana del todo en los primeros
+     ~45 % de pantalla de scroll. Sin soporte de animation-timeline lo hace
      VideoVsl.tsx con requestAnimationFrame (mismos valores). */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .lf-ventana {
         animation: lf-ventana-endereza linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 50%;
+        animation-timeline: scroll(root);
+        animation-range: 0 45vh;
       }
 
       @keyframes lf-ventana-endereza {
         from {
-          transform: perspective(1400px) rotateX(18deg) scale(0.92);
+          transform: perspective(1400px) rotateX(5deg) scale(0.975);
         }
         to {
           transform: perspective(1400px) rotateX(0deg) scale(1);
@@ -1265,6 +1290,21 @@
 
   .lf-registro {
     padding-block: clamp(4rem, 9vw, 8rem) var(--lf-section);
+  }
+
+  /* Ya no hay video encima: el formulario abre su propia sección, separada
+     del hero por un filete fino (el mismo de la barra superior). */
+  .lf-registro-zona {
+    position: relative;
+    padding-top: clamp(0.5rem, 2vw, 2rem);
+  }
+
+  .lf-registro-zona::before {
+    content: "";
+    display: block;
+    height: 1px;
+    background: var(--lf-line);
+    margin-inline: var(--lf-gutter);
   }
 
   .lf-registro__grid {
@@ -3124,27 +3164,6 @@
     }
   }
 
-  /* ── Video → formulario ──
-     En celular, cuando el formulario sube, el video retrocede (se achica y
-     se apaga) y le cede el primer plano. Solo se anima el video: el
-     formulario nunca se mueve (no interfiere con el teclado). */
-  @supports (animation-timeline: view()) {
-    @media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
-      .lf-video-zona {
-        animation: lf-video-cede linear both;
-        animation-timeline: view();
-        animation-range: exit 0% exit 90%;
-      }
-
-      @keyframes lf-video-cede {
-        to {
-          transform: scale(0.9);
-          opacity: 0.25;
-        }
-      }
-    }
-  }
-
   /* ── Carruseles (programa y alumnos) ── */
   .lf-carrusel__pista {
     position: relative;
@@ -3355,6 +3374,269 @@
 
   .lf-pmov__texto {
     padding-top: 1.1rem;
+  }
+
+  /* ── Programa en celular: capítulos pegados al scroll ──
+     Base = lista apilada (reduced-motion y sin pin). El pin es una capa
+     encima, solo < 768 px y con movimiento permitido. */
+  .lf-prog-pin {
+    display: block;
+  }
+
+  .lf-prog-carrusel {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .lf-prog-pin {
+      display: none;
+    }
+
+    .lf-prog-carrusel {
+      display: block;
+    }
+  }
+
+  .lf-ppin__progreso {
+    display: none;
+  }
+
+  .lf-ppin__cartas {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .lf-ppin__foto {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--lf-char);
+  }
+
+  .lf-ppin__foto--regalo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .lf-ppin__foto img {
+    object-fit: cover;
+  }
+
+  .lf-ppin__foto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(9 9 9 / 0.58), transparent 44%);
+  }
+
+  .lf-ppin__texto {
+    padding-top: 1.1rem;
+  }
+
+  @media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+    .lf-ppin {
+      /* Una pantalla fija + ~80 svh de scroll por capítulo. */
+      --lf-cap-scroll: 80svh;
+      height: calc(100vh + var(--lf-cap-scroll) * 4);
+      height: calc(100svh + var(--lf-cap-scroll) * 4);
+      view-timeline: --lf-pista block;
+    }
+
+    .lf-ppin__escena {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      padding-block: 1rem 1.1rem;
+      box-sizing: border-box;
+    }
+
+    .lf-ppin__progreso {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .lf-ppin__nums {
+      display: grid;
+      min-width: 4.6em;
+      font-family: var(--lf-num);
+      font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+      color: var(--lf-mist);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lf-ppin__n {
+      grid-area: 1 / 1;
+      opacity: 0;
+    }
+
+    .lf-ppin__barra {
+      flex: 1;
+      height: 1px;
+      background: var(--lf-line);
+      overflow: hidden;
+    }
+
+    .lf-ppin__barra i {
+      display: block;
+      height: 100%;
+      background: var(--lf-paper);
+      transform-origin: left;
+      transform: scaleX(var(--lf-p, 0));
+    }
+
+    .lf-ppin__cartas {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .lf-ppin__cap {
+      grid-area: 1 / 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .lf-ppin__foto,
+    .lf-ppin__foto--regalo {
+      flex: 1 1 0;
+      min-height: 6rem;
+      aspect-ratio: auto;
+    }
+
+    .lf-ppin__texto {
+      flex: none;
+      padding-top: 0.9rem;
+    }
+
+    .lf-ppin__texto .lf-body {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    /* Capítulo de regalos: más texto, así que las fichas se compactan para que
+       entre en pantallas bajas sin cortar nada. */
+    .lf-ppin__texto .lf-regalos {
+      margin-top: 0.8rem;
+      gap: 0.55rem;
+    }
+
+    .lf-ppin__texto .lf-regalo-tarjeta {
+      padding: 3.1rem 3rem 0.8rem 1rem;
+    }
+
+    .lf-ppin__texto .lf-regalo-tarjeta__tag {
+      top: 0.7rem;
+    }
+
+    .lf-ppin__texto .lf-regalo-tarjeta__titulo {
+      font-size: 1.2rem;
+    }
+
+    .lf-ppin__texto .lf-regalo-tarjeta .lf-body {
+      margin-top: 0.35rem;
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    /* Con soporte: scroll-driven en CSS. Cada tarjeta recorre las mismas
+       claves sobre su propio tramo (80 svh centrados en su capítulo): entra en
+       el primer cuarto, queda quieta la mitad y sale en el último cuarto. La
+       que sale termina justo cuando la siguiente empieza a entrar: nunca se
+       superponen dos capítulos. */
+    @supports (animation-timeline: view()) {
+      .lf-ppin__cap {
+        animation: lf-pin-cap linear both;
+        animation-timeline: --lf-pista;
+        animation-range: cover calc(60svh + var(--lf-cap-scroll) * var(--k)) cover calc(140svh + var(--lf-cap-scroll) * var(--k));
+      }
+
+      .lf-ppin__n {
+        animation: lf-pin-num linear both;
+        animation-timeline: --lf-pista;
+        animation-range: cover calc(60svh + var(--lf-cap-scroll) * var(--k)) cover calc(140svh + var(--lf-cap-scroll) * var(--k));
+      }
+
+      .lf-ppin__barra i {
+        animation: lf-pin-barra linear both;
+        animation-timeline: --lf-pista;
+        animation-range: cover 100svh cover calc(100% - 100svh);
+      }
+
+      @keyframes lf-pin-cap {
+        0% {
+          opacity: 0;
+          transform: translateY(2.5rem) scale(0.97);
+        }
+        25%,
+        75% {
+          opacity: 1;
+          transform: none;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-2.5rem) scale(0.97);
+        }
+      }
+
+      @keyframes lf-pin-num {
+        0% {
+          opacity: 0;
+          transform: translateY(0.7em);
+        }
+        25%,
+        75% {
+          opacity: 1;
+          transform: none;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-0.7em);
+        }
+      }
+
+      @keyframes lf-pin-barra {
+        from {
+          transform: scaleX(0.05);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+    }
+
+    /* Sin soporte: --lf-p (0 a 1) lo escribe ProgramaPin con rAF. d = distancia
+       en capítulos entre la tarjeta y el punto actual. */
+    @supports not (animation-timeline: view()) {
+      .lf-ppin {
+        --lf-p: 0;
+      }
+
+      .lf-ppin__cap,
+      .lf-ppin__n {
+        --d: calc(var(--k) - var(--lf-p) * 4);
+        opacity: clamp(0, calc(2 - 4 * max(var(--d), var(--d) * -1)), 1);
+      }
+
+      .lf-ppin__cap {
+        transform: translateY(clamp(-2.5rem, calc(var(--d) * 2.5rem), 2.5rem));
+      }
+
+      .lf-ppin__n {
+        transform: translateY(clamp(-0.7em, calc(var(--d) * 0.7em), 0.7em));
+      }
+    }
   }
 
   /* ── Alumnos en celular: galería ── */

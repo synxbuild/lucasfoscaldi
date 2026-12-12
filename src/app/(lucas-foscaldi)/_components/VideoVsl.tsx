@@ -19,11 +19,10 @@ import { VIDEO } from "../content";
      inicio, como hacía el aviso original.
 
   Marco: el video va dentro de una ventana de escritorio (barra con los tres
-  puntos y barra de direcciones). Al hacer scroll, la ventana empieza
-  inclinada hacia atrás (perspectiva 3D) y se endereza a medida que sube hasta
-  quedar plana en el centro de la pantalla: efecto ligado a la posición de
-  scroll (CSS animation-timeline: view(); sin soporte, rAF + scroll abajo).
-  Plana con prefers-reduced-motion.
+  puntos y barra de direcciones), en el hero. Carga casi plana (5°) y se
+  aplana del todo con los primeros ~45 % de pantalla de scroll (CSS
+  animation-timeline: scroll(root); sin soporte, rAF + scroll). Plana con
+  prefers-reduced-motion.
 
   La API de Panda (api.v2.js) se carga recién al tocar play, una sola vez. Si no
   carga, el reproductor funciona igual con sus propios controles (incluido el
@@ -54,8 +53,8 @@ function cargarApiPanda() {
 
 /* Inclinación inicial de la ventana (grados) y escala, y cuánto de la entrada
    se usa para enderezarla (ver .lf-ventana en el CSS: mismos valores). */
-const INCLINACION = 18;
-const ESCALA_INICIAL = 0.92;
+const INCLINACION = 5;
+const ESCALA_INICIAL = 0.975;
 
 function useEnderezarAlScroll(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -68,17 +67,13 @@ function useEnderezarAlScroll(ref: React.RefObject<HTMLElement | null>) {
     let pendiente = 0;
     const calcular = () => {
       pendiente = 0;
-      const vh = window.innerHeight;
-      const r = el.getBoundingClientRect();
-      /* 0: el borde superior asoma por abajo. 1: el centro del video está en el
-         centro de la pantalla (igual que animation-range: entry 0% cover 50%). */
-      const centro = r.top + r.height / 2;
-      const p = Math.min(1, Math.max(0, (vh + r.height / 2 - centro) / (vh / 2 + r.height / 2)));
-      const t = p; /* lineal, igual que la animación CSS */
+      /* 0: arriba de la página (casi plana). 1: ya bajó ~45 % de pantalla
+         (igual que animation-range: 0 45vh). */
+      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.45)));
       el.style.transform =
         p >= 1
           ? "none"
-          : `perspective(1400px) rotateX(${(INCLINACION * (1 - t)).toFixed(2)}deg) scale(${(ESCALA_INICIAL + (1 - ESCALA_INICIAL) * t).toFixed(4)})`;
+          : `perspective(1400px) rotateX(${(INCLINACION * (1 - p)).toFixed(2)}deg) scale(${(ESCALA_INICIAL + (1 - ESCALA_INICIAL) * p).toFixed(4)})`;
     };
     const programar = () => {
       if (!pendiente) pendiente = requestAnimationFrame(calcular);

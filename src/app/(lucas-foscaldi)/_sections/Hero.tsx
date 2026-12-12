@@ -5,6 +5,7 @@ import { Horarios } from "../_components/Horarios";
 import { CifraContador } from "../_components/CifraContador";
 import { Grano } from "../_components/Grano";
 import { Escrito } from "../_components/Escrito";
+import { VideoVsl } from "../_components/VideoVsl";
 import escena from "../_assets/escena-estudio.webp";
 import escenaMovil from "../_assets/capitulo-regalos.webp";
 
@@ -77,6 +78,10 @@ export function Hero() {
             </Escrito>
           </span>
         </h1>
+
+        <div className="lf-hero__video lf-in-fade" style={{ "--i": 3 } as React.CSSProperties} data-barra>
+          <VideoVsl />
+        </div>
 
         <div className="lf-hero__accion lf-in-fade" style={{ "--i": 4 } as React.CSSProperties} data-barra>
           <Cta />
