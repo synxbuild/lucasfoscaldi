@@ -29,7 +29,7 @@ import { RegistroForm } from "./RegistroForm";
     useLeadForm, una sola vez por envío confirmado.
 */
 
-type Contexto = { abrir: (disparador?: HTMLElement | null) => void };
+type Contexto = { abrir: (disparador?: HTMLElement | null) => void; abierto: boolean };
 
 const RegistroPopupContext = createContext<Contexto | null>(null);
 
@@ -93,7 +93,7 @@ export function RegistroPopupProvider({ children }: { children: React.ReactNode 
   }, [abierto]);
 
   return (
-    <RegistroPopupContext.Provider value={{ abrir }}>
+    <RegistroPopupContext.Provider value={{ abrir, abierto }}>
       {children}
       <Dialog open={abierto} onClose={cerrar} labelledBy="popup-registro-titulo" unstyled className="lf-hoja">
         <div ref={tarjeta} className="lf-hoja__card">

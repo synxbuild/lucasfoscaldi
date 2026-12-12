@@ -9,6 +9,7 @@ import { Lucas } from "./_sections/Lucas";
 import { Alumnos } from "./_sections/Alumnos";
 import { Final } from "./_sections/Final";
 import { BarraFija } from "./_components/BarraFija";
+import { BarraSuperior } from "./_components/BarraSuperior";
 import { Grano } from "./_components/Grano";
 import { RegistroPopupProvider } from "./_components/RegistroPopup";
 
@@ -26,7 +27,7 @@ import { RegistroPopupProvider } from "./_components/RegistroPopup";
   al cierre.
 
   La página es un Server Component; solo son cliente el video, el formulario,
-  el contador, el índice del programa, el "Leer más", la vitrina de alumnos y
+  el contador, la barra superior, el índice del programa, el "Leer más", la vitrina de alumnos y
   la barra fija.
 */
 
@@ -56,6 +57,7 @@ export default function LandingPage() {
         <div data-barra="fin" aria-hidden="true" className="h-px" />
       </main>
       <Final />
+      <BarraSuperior />
       <BarraFija />
     </RegistroPopupProvider>
   );

@@ -262,8 +262,8 @@ export const TIRA = {
   alt: "Lucas Foscaldi trabajando con clientes y marcas personales en distintos países.",
   /** Nombre accesible de la galería (no hay botón visible: se opera con teclado sobre la galería). */
   aria: {
-    movimiento: "Galería de viajes en movimiento. Enter o espacio para pausar.",
-    pausa: "Galería de viajes en pausa. Enter o espacio para reanudar; flechas izquierda y derecha para moverla.",
+    movimiento: "Galería de viajes en movimiento. Enter o espacio para detenerla un momento.",
+    pausa: "Galería de viajes detenida un momento; se reanuda sola. Flechas izquierda y derecha para moverla.",
   },
 };
 
@@ -360,6 +360,16 @@ export const PIE = {
 
 export const BARRA = {
   texto: "Masterclass gratuita · Martes 15/12 · 19 h ARG",
+};
+
+/** Barra superior fija (marca + cuenta regresiva). */
+export const NAV = {
+  aria: "Barra superior",
+  /** Texto estático para lectores de pantalla (no se anuncia cada segundo). */
+  cuentaAria: (d: number, h: number, m: number) =>
+    `Faltan ${d} ${d === 1 ? "día" : "días"}, ${h} ${h === 1 ? "hora" : "horas"} y ${m} ${m === 1 ? "minuto" : "minutos"} para la masterclass`,
+  /** Sufijos compactos: 03d 05h 43m 12s. */
+  sufijos: { d: "d", h: "h", m: "m", s: "s" },
 };
 
 export const THANKS = {

@@ -490,3 +490,28 @@ sin scroll horizontal. Falta probar el arrastre con un dedo real en iPhone.
 - **Galería de viaje:** sin botón Pausar/Seguir (se quitó `TIRA.control`). La
   superficie es un grupo enfocable: Enter/espacio pausan, flechas la mueven en
   pausa, anillo solo con `:focus-visible`.
+
+### Galería, dwell de la pila y barra superior (2026-12-12, noche)
+
+- **Galería de viaje (`TiraGaleria.tsx`):** tocar CUALQUIER foto la pasa a color
+  (`data-color` en esa foto y su copia) y detiene la galería 2,5 s; después se
+  reanuda sola (la foto vuelve a B/N por la transición de `filter`; la velocidad
+  sube con un factor `marcha` suavizado, ~0,6 s). Un toque nuevo reinicia el
+  plazo. Arrastrar: inercia y reanudación 2,5 s después de soltar. Salir de
+  pantalla limpia pausa y color. Bug anterior: la pausa era un interruptor sin
+  plazo y solo se limpiaba al salir por completo de pantalla. Reduced-motion: sin
+  auto-scroll; el toque colorea 2,5 s. Teclado: Enter/espacio = misma pausa sobre
+  la foto más cercana al centro.
+- **Pila del Programa:** `--lf-espera: 42svh` (gap entre tarjetas) = tramo de
+  scroll en el que la tarjeta pegada queda sola y completa antes de que suba la
+  siguiente. Largo total ~+190 svh respecto de antes.
+- **Barra superior (`BarraSuperior.tsx`):** marca + cuenta regresiva compacta
+  (`03d 05h 43m 12s`, cifras tabulares). Oculta con el hero a la vista; luego
+  aparece al bajar y se esconde al subir (umbral 8 px, rAF + scroll pasivo).
+  Se esconde con el popup abierto (`useRegistroPopup().abierto`). La lógica del
+  contador vive en `useCuentaRegresiva.ts` (compartida con `Contador`); al
+  empezar la clase queda solo la marca. Texto estático para lectores de pantalla
+  (sin aria-live). Saltos de ancla: `.lf-ancla` en `#registro` (scroll-margin).
+  Coordinación con `BarraFija`: en celular una arriba y otra abajo (ambas
+  finas); en escritorio, con la barra superior visible, la barra del CTA baja
+  por debajo (`html[data-lf-nav]`).

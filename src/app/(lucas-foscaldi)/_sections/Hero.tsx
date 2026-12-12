@@ -34,7 +34,7 @@ export function Hero() {
   const t = HERO.titulo;
   const fondo = fondoHero();
   return (
-    <section className="lf-hero" aria-label="Presentación de la masterclass">
+    <section className="lf-hero" data-hero aria-label="Presentación de la masterclass">
       <div className="lf-hero__bg" aria-hidden="true">
         <picture>
           <source media="(max-width: 767px)" srcSet={fondo.movil} sizes="100vw" />

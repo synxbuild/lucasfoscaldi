@@ -6,22 +6,28 @@ import { TIRA } from "../content";
 /*
   Galería de viaje: dos filas que se desplazan sin parar en sentidos opuestos.
 
-  - Toque / clic en la galería: pausa y las fotos pasan a color. Otro toque la
-    reanuda. Al salir de pantalla se reanuda y vuelve al blanco y
-    negro.
-  - Arrastrar (dedo o mouse) pausa y mueve las dos filas con el dedo; al soltar
-    conserva un poco de inercia. El recorrido es un bucle sin costura: cada
-    fila tiene dos copias del mismo set y la posición se envuelve al ancho de
-    un set.
+  - Toque / clic en CUALQUIER foto: esa foto pasa a color y la galería se
+    detiene unos 2,5 s; después se reanuda sola (la foto vuelve al blanco y
+    negro con una transición y el movimiento recupera la velocidad en ~0,6 s,
+    sin arranque brusco). Un toque nuevo durante la pausa reinicia el plazo y
+    colorea la foto nueva. Nunca queda congelada: toda pausa tiene su
+    temporizador.
+  - Arrastrar (dedo o mouse) mueve las dos filas con el dedo; al soltar
+    conserva un poco de inercia y la marcha se reanuda sola 2,5 s después. El
+    recorrido es un bucle sin costura: cada fila tiene dos copias del mismo set
+    y la posición se envuelve al ancho de un set.
+  - Al salir de pantalla se cancela cualquier pausa y se limpia el color.
   - El movimiento lo escribe un único bucle de requestAnimationFrame (solo
     transform) que corre únicamente mientras la galería está en pantalla y hay
-    algo que mover.
+    algo que mover. La velocidad automática se multiplica por `marcha` (0 a 1),
+    que sube y baja con suavizado exponencial.
   - prefers-reduced-motion: no hay desplazamiento automático, pero se puede
-    arrastrar igual (y el toque sigue alternando el color).
+    arrastrar igual; el toque colorea la foto durante el mismo plazo.
   - Accesibilidad: las fotos son decorativas (alt vacío). No hay botón visible:
-    la superficie es un grupo enfocable (Tab); Enter o espacio pausan y
-    reanudan, y en pausa las flechas izquierda y derecha la mueven. El anillo de
-    foco solo aparece con :focus-visible (teclado).
+    la superficie es un grupo enfocable (Tab); Enter o espacio hacen la misma
+    pausa temporal (colorean la foto más cercana al centro) y, en pausa, las
+    flechas izquierda y derecha la mueven. El anillo de foco solo aparece con
+    :focus-visible (teclado).
   - touch-action: pan-y en la superficie: el scroll vertical de la página sigue
     funcionando y los gestos horizontales son de la galería.
 */
@@ -31,6 +37,11 @@ const VUELTA_B_S = 85;
 const UMBRAL_ARRASTRE = 8;
 /** Cuánto tarda en frenarse la inercia (ms, constante de tiempo). */
 const INERCIA_MS = 325;
+/** Tiempo que dura la pausa tras un toque (o tras soltar un arrastre). */
+const PAUSA_MS = 2500;
+/** Constantes de tiempo del suavizado de la marcha: frena rápido, arranca con calma (~0,6 s). */
+const FRENA_MS = 110;
+const ARRANCA_MS = 200;
 
 const envolver = (x: number, ancho: number) => (ancho > 0 ? ((((x % ancho) + ancho) % ancho) - ancho) : 0);
 
@@ -39,14 +50,8 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
   const refA = useRef<HTMLDivElement>(null);
   const refB = useRef<HTMLDivElement>(null);
   const [pausa, setPausa] = useState(false);
-  const pausaRef = useRef(false);
-  const despertarRef = useRef<() => void>(() => {});
   const empujarRef = useRef<(v: number) => void>(() => {});
-
-  const fijarPausa = (valor: boolean) => {
-    pausaRef.current = valor;
-    setPausa(valor);
-  };
+  const teclaRef = useRef<(tecla: string) => void>(() => {});
 
   useEffect(() => {
     const raiz = raizRef.current;
@@ -55,12 +60,21 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
     if (!raiz || !a || !b) return;
 
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const s = { xa: 0, xb: 0, vel: 0, arrastrando: false };
+    /* marcha: factor (0 a 1) de la velocidad automática; sube y baja suavizado. */
+    const s = { xa: 0, xb: 0, vel: 0, marcha: 1, arrastrando: false };
+    let pausado = false;
     let anchoA = 0;
     let anchoB = 0;
     let raf = 0;
     let ultimo = 0;
     let visible = false;
+    let temporizador = 0;
+    let coloreadas: HTMLElement[] = [];
+
+    const fijarPausa = (valor: boolean) => {
+      pausado = valor;
+      setPausa(valor);
+    };
 
     /* Ancho de un set + el hueco: donde empieza la segunda copia. */
     const medir = () => {
@@ -71,12 +85,18 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
       a.style.transform = `translate3d(${s.xa.toFixed(2)}px,0,0)`;
       b.style.transform = `translate3d(${s.xb.toFixed(2)}px,0,0)`;
     };
-    const quieto = () => !s.arrastrando && Math.abs(s.vel) < 0.004 && (pausaRef.current || reducido);
+    const objetivo = () => (pausado || s.arrastrando ? 0 : 1);
+    const quieto = () =>
+      !s.arrastrando && Math.abs(s.vel) < 0.004 && (reducido || (pausado && s.marcha === 0));
 
     const paso = (t: number) => {
       raf = 0;
       const dt = Math.min(64, ultimo ? t - ultimo : 16);
       ultimo = t;
+      const meta = objetivo();
+      const tau = meta < s.marcha ? FRENA_MS : ARRANCA_MS;
+      s.marcha = meta + (s.marcha - meta) * Math.exp(-dt / tau);
+      if (Math.abs(s.marcha - meta) < 0.002) s.marcha = meta;
       if (!s.arrastrando) {
         if (Math.abs(s.vel) >= 0.004) {
           s.xa += s.vel * dt;
@@ -85,9 +105,9 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
         } else {
           s.vel = 0;
         }
-        if (!pausaRef.current && !reducido) {
-          s.xa -= (anchoA / (VUELTA_A_S * 1000)) * dt;
-          s.xb += (anchoB / (VUELTA_B_S * 1000)) * dt;
+        if (!reducido) {
+          s.xa -= (anchoA / (VUELTA_A_S * 1000)) * dt * s.marcha;
+          s.xb += (anchoB / (VUELTA_B_S * 1000)) * dt * s.marcha;
         }
       }
       s.xa = envolver(s.xa, anchoA);
@@ -100,10 +120,71 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
       ultimo = 0;
       raf = requestAnimationFrame(paso);
     };
-    despertarRef.current = despertar;
     empujarRef.current = (v) => {
       s.vel = v;
+      programarReanudar();
       despertar();
+    };
+
+    /* Color: la foto tocada y su copia en el otro set de la misma fila. */
+    function descolorear() {
+      for (const el of coloreadas) delete el.dataset.color;
+      coloreadas = [];
+    }
+    function colorear(foto: HTMLElement | null) {
+      descolorear();
+      const set = foto?.parentElement;
+      const fila = set?.parentElement;
+      if (!foto || !set || !fila) return;
+      const i = Array.prototype.indexOf.call(set.children, foto);
+      for (const otroSet of Array.from(fila.children)) {
+        const copia = otroSet.children[i] as HTMLElement | undefined;
+        if (copia) {
+          copia.dataset.color = "true";
+          coloreadas.push(copia);
+        }
+      }
+    }
+
+    /* Toda pausa tiene plazo: nunca queda congelada. */
+    function reanudar() {
+      window.clearTimeout(temporizador);
+      temporizador = 0;
+      descolorear();
+      fijarPausa(false);
+      despertar();
+    }
+    function programarReanudar() {
+      window.clearTimeout(temporizador);
+      temporizador = window.setTimeout(reanudar, PAUSA_MS);
+    }
+    function pausarCon(foto: HTMLElement | null) {
+      colorear(foto);
+      fijarPausa(true);
+      programarReanudar();
+      despertar();
+    }
+
+    /* Teclado: misma pausa temporal, sobre la foto más cercana al centro. */
+    teclaRef.current = (tecla) => {
+      if (tecla === "Enter" || tecla === " ") {
+        const centro = window.innerWidth / 2;
+        let mejor: HTMLElement | null = null;
+        let distancia = Infinity;
+        for (const foto of raiz.querySelectorAll<HTMLElement>(".lf-tira__foto")) {
+          const r = foto.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - centro);
+          if (r.right > 0 && r.left < window.innerWidth && d < distancia) {
+            distancia = d;
+            mejor = foto;
+          }
+        }
+        pausarCon(mejor);
+      } else if (pausado && tecla === "ArrowLeft") {
+        empujarRef.current(0.9);
+      } else if (pausado && tecla === "ArrowRight") {
+        empujarRef.current(-0.9);
+      }
     };
 
     medir();
@@ -125,23 +206,27 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
         cancelAnimationFrame(raf);
         raf = 0;
         s.vel = 0;
-        if (pausaRef.current) fijarPausa(false);
+        /* Fuera de pantalla no queda nada pendiente; al volver arranca con calma. */
+        s.marcha = 0;
+        reanudar();
       }
     });
     io.observe(raiz);
 
-    /* Gestos: un puntero a la vez; toque corto = alternar pausa, arrastre = mover. */
+    /* Gestos: un puntero a la vez; toque corto = pausa temporal con color, arrastre = mover. */
     let id = -1;
     let x0 = 0;
     let xPrev = 0;
     let tPrev = 0;
     let movido = false;
+    let fotoTocada: HTMLElement | null = null;
     const alBajar = (e: PointerEvent) => {
       if (id !== -1 || (e.pointerType === "mouse" && e.button !== 0)) return;
       id = e.pointerId;
       x0 = xPrev = e.clientX;
       tPrev = e.timeStamp;
       movido = false;
+      fotoTocada = (e.target as Element | null)?.closest<HTMLElement>(".lf-tira__foto") ?? null;
       s.vel = 0;
     };
     const alMover = (e: PointerEvent) => {
@@ -154,7 +239,10 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
         } catch {
           /* puntero ya liberado: se sigue igual */
         }
-        if (!pausaRef.current) fijarPausa(true);
+        /* Mientras se arrastra no corre el plazo: arranca al soltar. */
+        window.clearTimeout(temporizador);
+        temporizador = 0;
+        if (!pausado) fijarPausa(true);
       }
       if (!movido) return;
       const dx = e.clientX - xPrev;
@@ -168,11 +256,16 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
     };
     const alSoltar = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
-      if (!movido && e.type === "pointerup") fijarPausa(!pausaRef.current);
-      /* Si el dedo se quedó quieto antes de soltar, no hay inercia. */
-      if (movido && e.timeStamp - tPrev > 80) s.vel = 0;
+      if (!movido && e.type === "pointerup") {
+        pausarCon(fotoTocada);
+      } else if (movido) {
+        /* Si el dedo se quedó quieto antes de soltar, no hay inercia. */
+        if (e.timeStamp - tPrev > 80) s.vel = 0;
+        programarReanudar();
+      }
       s.arrastrando = false;
       id = -1;
+      fotoTocada = null;
       despertar();
     };
     const sinArrastreNativo = (e: Event) => e.preventDefault();
@@ -184,6 +277,8 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(temporizador);
+      descolorear();
       io.disconnect();
       ro.disconnect();
       raiz.removeEventListener("pointerdown", alBajar);
@@ -194,15 +289,10 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
     };
   }, []);
 
-  /* El estado de pausa cambia fuera del bucle (teclado, toque): hay que despertarlo. */
-  useEffect(() => {
-    despertarRef.current();
-  }, [pausa]);
-
   return (
     <div className="lf-tira__galeria" data-pausa={pausa ? "true" : undefined}>
       {/* Sin botón visible: la propia galería es el control (foco con Tab). Enter
-          o espacio pausan y reanudan; en pausa, las flechas la mueven. */}
+          o espacio hacen la pausa temporal; en pausa, las flechas la mueven. */}
       <div
         ref={raizRef}
         className="lf-tira__superficie"
@@ -210,15 +300,9 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
         tabIndex={0}
         aria-label={pausa ? TIRA.aria.pausa : TIRA.aria.movimiento}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight") {
             e.preventDefault();
-            fijarPausa(!pausaRef.current);
-          } else if (pausaRef.current && e.key === "ArrowLeft") {
-            e.preventDefault();
-            empujarRef.current(0.9);
-          } else if (pausaRef.current && e.key === "ArrowRight") {
-            e.preventDefault();
-            empujarRef.current(-0.9);
+            teclaRef.current(e.key);
           }
         }}
       >
@@ -229,7 +313,6 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
           {filaB}
         </div>
       </div>
-
     </div>
   );
 }

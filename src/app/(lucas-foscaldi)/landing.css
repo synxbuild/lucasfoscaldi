@@ -2462,8 +2462,9 @@
     pointer-events: none;
   }
 
-  /* En pausa, las fotos pasan a color. */
-  .lf-tira__galeria[data-pausa="true"] .lf-tira__foto img {
+  /* La foto tocada (y su copia en el otro set) pasa a color mientras dura la
+     pausa; al reanudar vuelve al blanco y negro con la transición de filter. */
+  .lf-tira__foto[data-color="true"] img {
     filter: none;
   }
 
@@ -3298,7 +3299,112 @@
     }
   }
 
-/* ───────────── CTA flotante ─────────────
+/* ───────────── Barra superior fija (marca + cuenta regresiva) ─────────────
+     Vidrio esmerilado fino (48 px + área segura). Aparece al bajar pasado el
+     hero y se esconde al subir (BarraSuperior.tsx). Solo transform y opacity. */
+
+  .lf-nav {
+    position: fixed;
+    z-index: 41;
+    inset: 0 0 auto 0;
+    isolation: isolate;
+    padding-top: env(safe-area-inset-top);
+    background: rgb(9 9 9 / 0.62);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid var(--lf-line);
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.25s var(--lf-ease),
+      opacity 0.25s var(--lf-ease),
+      visibility 0s 0.25s;
+  }
+
+  .lf-nav[data-visible="true"] {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 0.25s var(--lf-ease),
+      opacity 0.25s var(--lf-ease),
+      visibility 0s;
+  }
+
+  .lf-nav__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 3rem;
+    padding-inline: var(--lf-gutter);
+    max-width: var(--lf-max);
+    margin-inline: auto;
+  }
+
+  .lf-nav__marca {
+    white-space: nowrap;
+  }
+
+  .lf-nav__cuenta {
+    margin: 0;
+    font-family: var(--lf-num);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--lf-paper);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Cada grupo con ancho fijo en ch: nada se mueve cuando cambian los dígitos. */
+  .lf-nav__cuenta > span {
+    display: inline-block;
+    min-width: 3ch;
+    text-align: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lf-nav,
+    .lf-nav[data-visible="true"] {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .lf-nav {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: rgb(9 9 9 / 0.96);
+    }
+  }
+
+  /* Escritorio: la barra del CTA (BarraFija) también va arriba; baja por debajo
+     de esta mientras está visible, sin superponerse. */
+  @media (min-width: 64rem) {
+    :root[data-lf-nav="true"] .lf-barra[data-visible="true"] {
+      transform: translateY(3rem);
+    }
+  }
+
+  /* Destino de los saltos de ancla (CTA del hero → #registro): deja libre la
+     barra superior (3 rem + área segura) y, en escritorio, también la del CTA. */
+  .lf-ancla {
+    scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
+  }
+
+  @media (min-width: 64rem) {
+    .lf-ancla {
+      scroll-margin-top: 8rem;
+    }
+  }
+
+  /* ───────────── CTA flotante ─────────────
      Celular y tablet: una píldora discreta abajo, centrada, sobre el área
      segura (no una franja que tape la pantalla). Escritorio: barra fina
      arriba. Se esconde mientras se ve el CTA del hero, el video, el
@@ -3711,7 +3817,10 @@
       --lf-top: 0.9rem;
       --lf-paso: 0.85rem;
       --lf-pie: 1rem;
-      gap: 1.25rem;
+      /* Pausa de lectura: tramo de scroll en el que la tarjeta ya pegada queda
+         sola y completa antes de que la siguiente empiece a subir. */
+      --lf-espera: 42svh;
+      gap: var(--lf-espera);
     }
 
     .lf-pstack__item {

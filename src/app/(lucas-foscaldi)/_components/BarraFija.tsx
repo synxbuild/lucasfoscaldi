@@ -44,7 +44,7 @@ export function BarraFija() {
       }
       /* Zona que ocupa la barra: abajo en celular/tablet, arriba en escritorio. */
       const zonaDesde = movil ? alto - 110 : -10;
-      const zonaHasta = movil ? alto + 10 : 80;
+      const zonaHasta = movil ? alto + 10 : 130; /* escritorio: incluye la barra superior apilada */
       for (const el of document.querySelectorAll<HTMLElement>("[data-costura]")) {
         const r = el.getBoundingClientRect();
         for (const borde of [r.top, r.bottom]) {

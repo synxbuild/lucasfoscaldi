@@ -45,7 +45,7 @@ export function Registro() {
             <Contador className="mt-10" />
           </div>
 
-          <div id={ANCLAS.registro} className="order-1 lg:order-2 scroll-mt-6 lg:scroll-mt-24" data-barra>
+          <div id={ANCLAS.registro} className="order-1 lg:order-2 lf-ancla" data-barra>
             <RegistroForm tituloId="registro-titulo" />
           </div>
         </div>
