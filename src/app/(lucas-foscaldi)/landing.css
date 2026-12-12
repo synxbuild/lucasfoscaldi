@@ -1005,55 +1005,6 @@
       line-height: 1.14;
     }
 
-    /* La cifra baja casi al tamaño del texto para leerse como parte de la
-       frase. Se destaca con el mismo contraste que los números de capítulo
-       (mix-blend-mode: difference, se invierte contra la foto) y un subrayado
-       manuscrito que se dibuja después del conteo. */
-    .lf-titular__cifra {
-      position: relative;
-      align-items: center;
-      gap: 0.22em;
-      margin-block: 0.22em 0.42em;
-      padding-bottom: 0.12em;
-      font-size: min(9vw, calc((100vw - 2 * var(--lf-gutter)) / 9.5), 5svh);
-      line-height: 1;
-      letter-spacing: -0.02em;
-      color: var(--lf-paper);
-      mix-blend-mode: difference;
-    }
-
-    .lf-titular__cifra::after {
-      content: "";
-      position: absolute;
-      left: -0.08em;
-      right: -0.12em;
-      bottom: -0.16em;
-      height: 0.3em;
-      pointer-events: none;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M3 11 C 38 5, 84 4, 126 7 S 182 12, 197 5' fill='none' stroke='%23f2eee8' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M20 13 C 70 9, 130 9, 178 10' fill='none' stroke='%23f2eee8' stroke-width='1.2' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E")
-        center / 100% 100% no-repeat;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .lf-titular__cifra::after {
-        clip-path: inset(0 100% 0 0);
-        animation: lf-subraya 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.9s forwards;
-      }
-
-      @keyframes lf-subraya {
-        to {
-          clip-path: inset(0 0 0 0);
-        }
-      }
-    }
-
-    .lf-titular__usd {
-      font-size: 0.6em;
-      margin-top: 0;
-      padding-right: 0;
-      letter-spacing: 0.04em;
-    }
-
     /* El manuscrito queda arriba del video, sin pisarlo, para que se lea. */
     .lf-titular__enfasis {
       margin-top: 0.2em;
