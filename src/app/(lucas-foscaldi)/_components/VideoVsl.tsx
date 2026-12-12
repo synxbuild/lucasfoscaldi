@@ -18,6 +18,13 @@ import { VIDEO } from "../content";
      `setVolume`, `setCurrentTime`) activa el sonido y vuelve el video al
      inicio, como hacía el aviso original.
 
+  Marco: el video va dentro de una ventana de escritorio (barra con los tres
+  puntos y barra de direcciones). Al hacer scroll, la ventana empieza
+  inclinada hacia atrás (perspectiva 3D) y se endereza a medida que sube hasta
+  quedar plana en el centro de la pantalla: efecto ligado a la posición de
+  scroll (CSS animation-timeline: view(); sin soporte, rAF + scroll abajo).
+  Plana con prefers-reduced-motion.
+
   La API de Panda (api.v2.js) se carga recién al tocar play, una sola vez. Si no
   carga, el reproductor funciona igual con sus propios controles (incluido el
   volumen); solo falta el indicador propio.
@@ -45,8 +52,53 @@ function cargarApiPanda() {
   document.head.appendChild(s);
 }
 
+/* Inclinación inicial de la ventana (grados) y escala, y cuánto de la entrada
+   se usa para enderezarla (ver .lf-ventana en el CSS: mismos valores). */
+const INCLINACION = 18;
+const ESCALA_INICIAL = 0.92;
+
+function useEnderezarAlScroll(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    /* Con soporte, lo hace el CSS (compositor, sin JS). */
+    if (typeof CSS !== "undefined" && CSS.supports("animation-timeline: view()")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let pendiente = 0;
+    const calcular = () => {
+      pendiente = 0;
+      const vh = window.innerHeight;
+      const r = el.getBoundingClientRect();
+      /* 0: el borde superior asoma por abajo. 1: el centro del video está en el
+         centro de la pantalla (igual que animation-range: entry 0% cover 50%). */
+      const centro = r.top + r.height / 2;
+      const p = Math.min(1, Math.max(0, (vh + r.height / 2 - centro) / (vh / 2 + r.height / 2)));
+      const t = p; /* lineal, igual que la animación CSS */
+      el.style.transform =
+        p >= 1
+          ? "none"
+          : `perspective(1400px) rotateX(${(INCLINACION * (1 - t)).toFixed(2)}deg) scale(${(ESCALA_INICIAL + (1 - ESCALA_INICIAL) * t).toFixed(4)})`;
+    };
+    const programar = () => {
+      if (!pendiente) pendiente = requestAnimationFrame(calcular);
+    };
+    programar();
+    window.addEventListener("scroll", programar, { passive: true });
+    window.addEventListener("resize", programar);
+    return () => {
+      window.removeEventListener("scroll", programar);
+      window.removeEventListener("resize", programar);
+      cancelAnimationFrame(pendiente);
+      el.style.transform = "";
+    };
+  }, [ref]);
+}
+
 export function VideoVsl() {
   const [activo, setActivo] = useState(false);
+  const ventanaRef = useRef<HTMLDivElement>(null);
+  useEnderezarAlScroll(ventanaRef);
   const [silenciado, setSilenciado] = useState(false);
   const playerRef = useRef<PandaPlayerInstancia | null>(null);
   const idIframe = `panda-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -105,7 +157,23 @@ export function VideoVsl() {
   const src = `${VIDEO.embed}&autoplay=true&smartAutoplay=true&mutedIndicatorIcon=false&controls=${controles}&alternativeProgress=false&disableForward=true`;
 
   return (
-    <div className="lf-video">
+    <div ref={ventanaRef} className="lf-ventana">
+      <div className="lf-ventana__barra" aria-hidden="true">
+        <span className="lf-ventana__puntos">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="lf-ventana__url">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2.5" y="5.2" width="7" height="5" rx="1" />
+            <path d="M4.2 5.2V3.9a1.8 1.8 0 0 1 3.6 0v1.3" />
+          </svg>
+          {VIDEO.ventana}
+        </span>
+        <span className="lf-ventana__relleno" />
+      </div>
+      <div className="lf-video">
       {activo ? (
         <>
           <iframe
@@ -150,6 +218,7 @@ export function VideoVsl() {
           <span className="sr-only">{VIDEO.play}</span>
         </button>
       )}
+      </div>
     </div>
   );
 }

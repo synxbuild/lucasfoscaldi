@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 import { EVENTO } from "../content";
+import { Flag, esCodigoBandera } from "./Flag";
 
 type Grupo = { hora: string; paises: { codigo: string; nombre: string }[] };
 
@@ -32,32 +33,28 @@ export function horariosPorPais(): Grupo[] {
   return grupos;
 }
 
-export function Horarios({ className, variante = "lista" }: { className?: string; variante?: "lista" | "badges" }) {
+/**
+ * Hero: cada horario en su propia ficha, con las banderas de los países que lo
+ * comparten. Entran escalonadas y un brillo muy suave las recorre de a una
+ * (ver .lf-badges en el CSS).
+ */
+export function Horarios({ className }: { className?: string }) {
   const grupos = horariosPorPais();
-  if (variante === "badges") {
-    /* Hero: cada horario en su propia ficha. Entran escalonadas y un brillo
-       muy suave las recorre de a una (ver .lf-badges en el CSS). */
-    return (
-      <ul className={cn("lf-badges", className)} aria-label="Horario de la clase por país">
-        {grupos.map((grupo, i) => (
-          <li key={grupo.hora} className="lf-badge" style={{ "--b": i } as React.CSSProperties}>
-            <abbr title={grupo.paises.map((p) => p.nombre).join(", ")} className="lf-badge__paises no-underline">
-              {grupo.paises.map((p) => p.codigo).join(" · ")}
-            </abbr>
-            <b className="lf-badge__hora">{grupo.hora} h</b>
-          </li>
-        ))}
-      </ul>
-    );
-  }
   return (
-    <ul className={cn("lf-horarios", className)} aria-label="Horario de la clase por país">
-      {grupos.map((grupo) => (
-        <li key={grupo.hora}>
-          <abbr title={grupo.paises.map((p) => p.nombre).join(", ")} className="no-underline">
-            {grupo.paises.map((p) => p.codigo).join(" · ")}
-          </abbr>{" "}
-          <b>{grupo.hora} h</b>
+    <ul className={cn("lf-badges", className)} aria-label="Horario de la clase por país">
+      {grupos.map((grupo, i) => (
+        <li key={grupo.hora} className="lf-badge" style={{ "--b": i } as React.CSSProperties}>
+          <span className="lf-badge__paises">
+            {grupo.paises.map((p) =>
+              esCodigoBandera(p.codigo) ? (
+                <span key={p.codigo} className="lf-badge__bandera" title={p.nombre}>
+                  <Flag codigo={p.codigo} />
+                  <span className="sr-only">{p.nombre}</span>
+                </span>
+              ) : null,
+            )}
+          </span>
+          <b className="lf-badge__hora">{grupo.hora} h</b>
         </li>
       ))}
     </ul>

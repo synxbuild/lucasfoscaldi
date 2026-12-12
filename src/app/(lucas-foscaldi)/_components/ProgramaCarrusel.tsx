@@ -2,7 +2,8 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useRef } from "react";
-import { PROGRAMA, REGALOS, type FotoCapitulo } from "../content";
+import { PROGRAMA, type FotoCapitulo } from "../content";
+import { IconoRegalo, Regalos } from "./Regalos";
 import { CarruselControles } from "./CarruselControles";
 import { useCarrusel } from "./useCarrusel";
 
@@ -51,19 +52,13 @@ export function ProgramaCarrusel({ fotos }: { fotos: Fotos }) {
                 </span>
               </div>
               <div className="lf-pmov__texto">
-                <p className="lf-label">{c.tema}</p>
+                <p className={regalo ? "lf-label lf-label--regalo" : "lf-label"}>
+                  {regalo ? <IconoRegalo className="lf-label__icono" /> : null}
+                  {c.tema}
+                </p>
                 <h3 className="lf-h3 mt-2">{c.titulo}</h3>
                 {regalo ? (
-                  <ul className="mt-3 grid gap-3">
-                    {REGALOS.map((r) => (
-                      <li key={r.etiqueta}>
-                        <p className="lf-label">{r.etiqueta}</p>
-                        <p className="lf-body mt-1">
-                          <strong className="font-semibold text-[var(--lf-paper)]">{r.titulo}.</strong> {r.texto}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                  <Regalos compacto />
                 ) : (
                   <p className="lf-body mt-3">{c.texto}</p>
                 )}

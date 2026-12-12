@@ -1,16 +1,15 @@
 import Image from "next/image";
 import { ANCLAS, LUCAS } from "../content";
-import { LeerMas } from "../_components/LeerMas";
 import { Grano } from "../_components/Grano";
 import { RevelarFoto } from "../_components/RevelarFoto";
 import retrato from "../_assets/lucas-retrato.webp";
 
 /*
   5 · Lucas, como nota de revista: página en papel, nombre a todo el ancho y
-  retrato en blanco y negro. A la vista queda solo la entrada; la biografía
-  (los hitos) se abre con "Leer más", como en "Quién es Pilar Sousa".
+  retrato en blanco y negro. La biografía completa (entrada y los 4 hitos) se
+  muestra siempre, sin "Leer más".
 
-  En escritorio el retrato es sticky solo con la biografía abierta.
+  En escritorio el retrato es sticky y acompaña la lectura.
   En celular: la foto va a sangre (de borde a borde) y el apellido manuscrito
   la cruza en diagonal (mix-blend-mode: difference, legible sobre papel y sobre
   foto): el nombre enmarca la foto. La foto se revela una vez al entrar.
@@ -39,23 +38,20 @@ export function Lucas() {
             </RevelarFoto>
           </div>
 
-          <LeerMas
-            className="lf-lucas__texto"
-            inicio={<p className="lf-lucas__entrada">{LUCAS.entrada}</p>}
-            resto={
-              <ol className="lf-hitos">
-                {LUCAS.hitos.map((hito) => (
-                  <li key={hito.marca} className="lf-hito">
-                    <p className="lf-label lf-label--ink pt-1">{hito.marca}</p>
-                    <div>
-                      <p className="lf-hito__titulo">{hito.titulo}</p>
-                      <p className="lf-body mt-2">{hito.texto}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            }
-          />
+          <div className="lf-lucas__texto">
+            <p className="lf-lucas__entrada">{LUCAS.entrada}</p>
+            <ol className="lf-hitos">
+              {LUCAS.hitos.map((hito) => (
+                <li key={hito.marca} className="lf-hito">
+                  <p className="lf-label lf-label--ink pt-1">{hito.marca}</p>
+                  <div>
+                    <p className="lf-hito__titulo">{hito.titulo}</p>
+                    <p className="lf-body mt-2">{hito.texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>

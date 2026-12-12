@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { ALUMNOS } from "../content";
+import { POSTERS } from "../_assets/posters";
 import { CarruselControles } from "./CarruselControles";
 import { useCarrusel } from "./useCarrusel";
 
@@ -69,6 +70,7 @@ export function AlumnosGaleria() {
             <div className="lf-amov__video">
               <video
                 src={`${c.video}#t=1`}
+                poster={POSTERS[i].src}
                 controls
                 playsInline
                 preload="none"

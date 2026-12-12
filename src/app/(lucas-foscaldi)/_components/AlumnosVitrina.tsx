@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ALUMNOS } from "../content";
+import { POSTERS } from "../_assets/posters";
 
 /*
   Testimonios: un caso destacado con su video y el índice de los cinco casos
@@ -33,6 +34,7 @@ export function AlumnosVitrina() {
             key={caso.video}
             ref={videoRef}
             src={`${caso.video}#t=1`}
+            poster={POSTERS[activo].src}
             controls
             playsInline
             preload="none"

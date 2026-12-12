@@ -3,7 +3,8 @@
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { PROGRAMA, REGALOS, type FotoCapitulo } from "../content";
+import { PROGRAMA, type FotoCapitulo } from "../content";
+import { IconoRegalo, Regalos } from "./Regalos";
 
 /*
   Programa de la clase como índice fotográfico.
@@ -88,18 +89,13 @@ export function ProgramaLista({ fotos }: { fotos: Fotos }) {
                 <div className="lf-capitulo__foto">
                   <Image src={fotos[c.foto]} alt={c.alt} fill sizes="(max-width: 1023px) 92vw, 34vw" className="lf-bn" />
                 </div>
-                <p className="lf-label">{c.tema}</p>
+                <p className={regalo ? "lf-label lf-label--regalo" : "lf-label"}>
+                  {regalo ? <IconoRegalo className="lf-label__icono" /> : null}
+                  {c.tema}
+                </p>
                 <h3 className="lf-h3 mt-3">{c.titulo}</h3>
                 {regalo ? (
-                  <div className="lf-regalo">
-                    {REGALOS.map((r) => (
-                      <div key={r.etiqueta}>
-                        <p className="lf-label">{r.etiqueta}</p>
-                        <p className="lf-h3 mt-2 !text-[1.35rem]">{r.titulo}</p>
-                        <p className="lf-body mt-2">{r.texto}</p>
-                      </div>
-                    ))}
-                  </div>
+                  <Regalos />
                 ) : (
                   <p className="lf-body mt-4 max-w-[34rem]">{c.texto}</p>
                 )}

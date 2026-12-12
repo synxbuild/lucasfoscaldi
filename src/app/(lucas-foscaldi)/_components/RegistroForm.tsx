@@ -140,7 +140,7 @@ function desdeServidor(errores: LeadFieldErrors): Errores {
   };
 }
 
-export function RegistroForm() {
+export function RegistroForm({ tituloId }: { tituloId?: string }) {
   const { status, errors: erroresServidor, submit } = useLeadForm({
     source: LANDING.leadSource,
     thanksPath: LANDING.thanksPath,
@@ -271,7 +271,7 @@ export function RegistroForm() {
   return (
     <form ref={formRef} className="lf-form" noValidate onSubmit={alEnviar} aria-describedby={ids.estado}>
       <div className="lf-form__head">
-        <h2 className="lf-form__title">{REGISTRO.titulo}</h2>
+        <h2 id={tituloId} className="lf-form__title">{REGISTRO.titulo}</h2>
       </div>
 
       <div className="lf-form__body">
@@ -420,7 +420,7 @@ export function RegistroForm() {
         </div>
 
         <button type="submit" className="lf-cta lf-cta--dark lf-cta--block" disabled={enviando} aria-busy={enviando}>
-          {enviando ? REGISTRO.enviando : REGISTRO.enviar}
+          <span className="lf-cta__texto">{enviando ? REGISTRO.enviando : REGISTRO.enviar}</span>
           {enviando ? null : <span className="lf-cta__arrow" aria-hidden="true" />}
         </button>
 

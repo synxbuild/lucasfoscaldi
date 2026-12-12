@@ -3,32 +3,31 @@
 import { useEffect, useRef } from "react";
 
 /*
-  "10.000" del hero: sube de 9.000 a la cifra final una sola vez, despacio
-  (3,2 s) y frenando al final (ease-out). Arranca cerca del final para que las
-  cifras casi no cambien de forma: solo giran las últimas.
+  "10.000" del hero: cuenta de 0 a la cifra final una sola vez, rápido (1,3 s) y
+  frenando al llegar (ease-out), para que el visitante alcance a verla subir.
 
   - Sin saltos de diseño: un "fantasma" invisible con la cifra final reserva
     el ancho exacto, y el número que se anima se apoya a la izquierda, pegado a
     "USD", y crece hacia la derecha.
   - Sin re-renders de React: el texto se escribe directo en el nodo en cada
     frame de requestAnimationFrame.
-  - El HTML del servidor ya trae "10.000", oculto un instante: si la página
-    hidrata rápido, se muestra desde 9.000 y sube; si tarda (o no hay JavaScript),
-    el CSS lo muestra igual a los 1,6 s con el valor final, sin animar.
-  - Con prefers-reduced-motion se queda en el valor final.
-  - Formato español con punto de miles (siempre, también entre 1.000 y 9.999).
+  - SSR / sin JavaScript / prefers-reduced-motion: el HTML ya trae "10.000" y es
+    el valor final (se muestra estático). Solo el cliente lo anima: oculta el
+    número un instante, lo pone en 0 y cuenta; si la página hidrata tarde, el CSS
+    lo muestra igual (con el valor final) a los 2,6 s y no se reinicia.
+  - La animación arranca junto con la entrada del titular (ver .lf-in).
+  - Formato español con punto de miles.
 */
 
-const DURACION_MS = 3200;
-/** Desde dónde arranca, como fracción de la cifra final (9.000 de 10.000). */
-const DESDE = 0.9;
+const DURACION_MS = 1300;
 /** Si la página hidrata después de esto, la cifra ya se vio: no se reinicia. */
-const LIMITE_HIDRATACION_MS = 1500;
+const LIMITE_HIDRATACION_MS = 2300;
 /** La animación arranca junto con la entrada del titular (ver .lf-in). */
-const RETRASO_MS = 250;
+const RETRASO_MS = 150;
 
 const conPuntos = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-const desacelera = (t: number) => 1 - Math.pow(1 - t, 4);
+/* Ease-out cúbico: arranca rápido y frena suave al final. */
+const desacelera = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export function CifraContador({ valor }: { valor: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -42,7 +41,7 @@ export function CifraContador({ valor }: { valor: number }) {
 
     let raf = 0;
     let inicio = 0;
-    const desde = Math.round(valor * DESDE);
+    const desde = 0;
     nodo.textContent = conPuntos(desde);
     /* Hasta acá el número estaba oculto (ver .lf-cifra en el CSS): así nunca
        se ve "10.000" → "9.000" de golpe al hidratar. */

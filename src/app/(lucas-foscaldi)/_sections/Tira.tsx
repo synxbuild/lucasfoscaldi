@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { TIRA } from "../content";
+import { Escrito } from "../_components/Escrito";
 import v01 from "../_assets/viaje-01.webp";
 import v02 from "../_assets/viaje-02.webp";
 import v03 from "../_assets/viaje-03.webp";
@@ -38,9 +39,9 @@ function Set({ fotos, oculto }: { fotos: StaticImageData[]; oculto?: boolean }) 
 export function Tira() {
   return (
     <section className="lf-tira" aria-labelledby="tira-titulo">
-      <div className="lf-wrap mb-10 text-center sm:mb-14">
-        <h2 id="tira-titulo" className="lf-label">
-          {TIRA.titulo}
+      <div className="lf-wrap mb-10 text-center sm:mb-14 lg:mb-16">
+        <h2 id="tira-titulo" className="lf-h2 lf-tira__titulo">
+          {TIRA.titulo.antes} <Escrito className="lf-it">{TIRA.titulo.enfasis}</Escrito>
         </h2>
       </div>
       <div role="img" aria-label={TIRA.alt}>

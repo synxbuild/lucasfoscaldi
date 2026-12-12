@@ -1,5 +1,6 @@
 import { ANCLAS, PROGRAMA } from "../content";
 import { Cta } from "../_components/Cta";
+import { Escrito } from "../_components/Escrito";
 import { ProgramaLista } from "../_components/ProgramaLista";
 import { ProgramaCarrusel } from "../_components/ProgramaCarrusel";
 import modelo from "../_assets/capitulo-modelo.webp";
@@ -15,7 +16,7 @@ export function Programa() {
       <div className="lf-wrap">
         <div className="lf-programa__head">
           <h2 id="programa-titulo" className="lf-h2 lf-programa__titulo">
-            <span>{PROGRAMA.titulo.antes}</span> <span className="lf-it">{PROGRAMA.titulo.enfasis}</span>
+            <span>{PROGRAMA.titulo.antes}</span> <Escrito className="lf-it">{PROGRAMA.titulo.enfasis}</Escrito>
           </h2>
         </div>
 

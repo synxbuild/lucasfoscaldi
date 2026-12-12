@@ -4,6 +4,7 @@ import { Cta } from "../_components/Cta";
 import { Horarios } from "../_components/Horarios";
 import { CifraContador } from "../_components/CifraContador";
 import { Grano } from "../_components/Grano";
+import { Escrito } from "../_components/Escrito";
 import escena from "../_assets/escena-estudio.webp";
 import escenaMovil from "../_assets/capitulo-regalos.webp";
 
@@ -40,7 +41,6 @@ export function Hero() {
           <img {...fondo.escritorio} alt="" className="lf-bn" />
         </picture>
       </div>
-      <div className="lf-hero__veil" aria-hidden="true" />
       <Grano />
 
       <div className="lf-wrap">
@@ -72,7 +72,9 @@ export function Hero() {
           </span>
           {" "}
           <span className="lf-titular__enfasis lf-in" style={{ "--i": 3 } as React.CSSProperties}>
-            {t.enfasis}
+            <Escrito retraso={500} className="lf-titular__escrito">
+              {t.enfasis}
+            </Escrito>
           </span>
         </h1>
 
@@ -80,8 +82,12 @@ export function Hero() {
           <Cta />
           <p className="lf-label lf-hero__nota">
             {CTA.nota.antes} <strong>{CTA.nota.destacado}</strong> {CTA.nota.despues}
+            <svg className="lf-hero__video-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <rect x="2.5" y="6" width="12.5" height="12" rx="2.5" />
+              <path d="M15 10.5l5.2-3.3a.6.6 0 0 1 .9.5v8.6a.6.6 0 0 1-.9.5L15 13.5" />
+            </svg>
           </p>
-          <Horarios variante="badges" />
+          <Horarios />
         </div>
       </div>
     </section>

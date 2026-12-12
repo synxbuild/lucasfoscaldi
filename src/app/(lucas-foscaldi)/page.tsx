@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { LANDING, META } from "./content";
 import { Hero } from "./_sections/Hero";
@@ -10,13 +10,15 @@ import { Alumnos } from "./_sections/Alumnos";
 import { Final } from "./_sections/Final";
 import { BarraFija } from "./_components/BarraFija";
 import { Grano } from "./_components/Grano";
+import { RegistroPopupProvider } from "./_components/RegistroPopup";
 
 /*
   Masterclass gratuita de Lucas Foscaldi. Un objetivo: reservar el lugar.
 
   Recorrido: promesa (hero) → video + registro → qué se aprende → viaje
   fotográfico → quién es Lucas → casos reales → cierre + pie. Todos los CTA
-  llevan al mismo formulario (#registro), que está a un scroll del hero.
+  abren el popup con el mismo formulario de registro (el formulario en línea, #registro,
+  sigue estando a un scroll del hero).
 
   <main> va por encima (z-index) del bloque final, que espera debajo, fijo al
   fondo de la pantalla: al terminar "Casos reales" el contenido sube y lo
@@ -28,11 +30,21 @@ import { Grano } from "./_components/Grano";
   la barra fija.
 */
 
+/* viewport-fit=cover: habilita env(safe-area-inset-*) (hoja de registro y barra
+   fija). interactive-widget=resizes-content: en Android el teclado achica el
+   viewport y la hoja del popup se reacomoda sin tapar el campo enfocado. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+};
+
 export const metadata: Metadata = pageMetadata({ ...META, path: LANDING.path });
 
 export default function LandingPage() {
   return (
-    <>
+    <RegistroPopupProvider>
       <main className="lf-contenido">
         <Grano />
         <Hero />
@@ -45,6 +57,6 @@ export default function LandingPage() {
       </main>
       <Final />
       <BarraFija />
-    </>
+    </RegistroPopupProvider>
   );
 }

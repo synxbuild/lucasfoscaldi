@@ -189,15 +189,60 @@
     visibility: hidden;
   }
 
+  /* Ola de grises suave dentro de los dígitos: un degradé claro (papel → grises
+     muy claros → papel) que se desplaza despacio. El degradé empieza y termina
+     en el mismo color, así el bucle no tiene corte. Sin soporte de
+     background-clip:text queda el color papel liso. */
   .lf-cifra__vivo {
     justify-self: start;
     opacity: 0;
-    animation: lf-cifra-ve 0.01s 1.6s forwards;
+    color: var(--lf-paper);
+    animation: lf-cifra-ve 0.01s 2.6s forwards;
+  }
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .lf-cifra__vivo {
+      background-image: linear-gradient(
+        100deg,
+        #f2eee8 0%,
+        #c9c5be 20%,
+        #fbf9f5 40%,
+        #b4afa8 60%,
+        #e4e0d9 80%,
+        #f2eee8 100%
+      );
+      background-size: 200% 100%;
+      background-repeat: repeat-x;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
   }
 
   .lf-cifra[data-listo="true"] .lf-cifra__vivo {
     opacity: 1;
     animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lf-cifra__vivo {
+      animation:
+        lf-cifra-ve 0.01s 2.6s forwards,
+        lf-ola 9s linear infinite;
+    }
+
+    .lf-cifra[data-listo="true"] .lf-cifra__vivo {
+      animation: lf-ola 9s linear infinite;
+    }
+  }
+
+  @keyframes lf-ola {
+    from {
+      background-position: 0% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
   }
 
   @keyframes lf-cifra-ve {
@@ -210,6 +255,7 @@
     .lf-cifra__vivo {
       opacity: 1;
       animation: none;
+      background-position: 35% 0;
     }
   }
 
@@ -425,49 +471,104 @@
     border: 0;
   }
 
-  /* ───────────── Botón principal ───────────── */
+  /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/good-mouse-67
+     MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+  /* ───────────── Botón principal ─────────────
+     Píldora neumórfica adaptada al papel cálido de la página: sombras internas
+     suaves; al pasar el mouse se relajan y aparece una elevación externa. Sobre
+     fondos oscuros la sombra externa es oscura (la blanca se leería como un halo
+     brillante); sobre papel (variante --dark, el envío del formulario) conserva
+     el relieve original claro/oscuro. */
 
   .lf-cta {
+    --cta-base: #f2eee8;
+    --cta-borde: #d9d2c6;
+    --cta-sombra: #c2b9ab; /* gris cálido, más oscuro que el papel */
+    --cta-sombra-honda: #b0a695;
+    --cta-luz: #fffdf8;
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.9rem;
     min-height: 3.5rem;
-    padding: 0 1.75rem 0 2rem;
-    background: var(--lf-paper);
+    padding: 0 2.25rem 0 2.5rem;
+    background-color: var(--cta-base);
     color: var(--lf-ink);
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    border-radius: 2px;
+    border: 2px solid var(--cta-borde);
+    border-radius: 999px;
+    cursor: pointer;
     isolation: isolate;
-    overflow: hidden;
+    /* Misma cantidad y orden de sombras en todos los estados: así transicionan. */
+    --cta-ext-1: 0 0 0 0 rgb(0 0 0 / 0);
+    --cta-ext-2: 0 0 0 0 rgb(0 0 0 / 0);
+    box-shadow:
+      inset 4px 4px 10px var(--cta-sombra),
+      inset -4px -4px 10px var(--cta-luz),
+      var(--cta-ext-1),
+      var(--cta-ext-2);
     transition:
-      transform 0.5s var(--lf-ease),
-      box-shadow 0.5s var(--lf-ease);
-    box-shadow: 0 0 0 1px rgb(242 238 232 / 0.2), 0 18px 40px -18px rgb(0 0 0 / 0.9);
+      box-shadow 0.2s ease-in-out,
+      transform 0.2s ease-in-out;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .lf-cta::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--lf-white);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.6s var(--lf-ease);
+  @media (hover: hover) and (pointer: fine) {
+    .lf-cta:hover:not([disabled]) {
+      --cta-ext-1: 2px 4px 10px rgb(0 0 0 / 0.5);
+      --cta-ext-2: 0 14px 26px -12px rgb(0 0 0 / 0.6);
+      box-shadow:
+        inset 2px 2px 5px var(--cta-sombra),
+        inset -2px -2px 5px var(--cta-luz),
+        var(--cta-ext-1),
+        var(--cta-ext-2);
+    }
+
+    .lf-cta:hover:not([disabled]) .lf-cta__arrow {
+      width: 2.25rem;
+    }
   }
 
-  .lf-cta:hover::before {
-    transform: scaleX(1);
+  /* Foco por teclado: anillo visible (nunca outline:none sin reemplazo). */
+  .lf-cta:focus-visible {
+    outline: 2px solid var(--lf-paper);
+    outline-offset: 4px;
+    --cta-ext-1: 2px 4px 10px rgb(0 0 0 / 0.5);
+    --cta-ext-2: 0 14px 26px -12px rgb(0 0 0 / 0.6);
+    box-shadow:
+      inset 2px 2px 5px var(--cta-sombra),
+      inset -2px -2px 5px var(--cta-luz),
+      var(--cta-ext-1),
+      var(--cta-ext-2);
   }
 
-  .lf-cta:active {
+  /* Presionado: relieve más hundido. */
+  .lf-cta:active:not([disabled]) {
     transform: scale(0.98);
+    --cta-ext-1: 0 0 0 0 rgb(0 0 0 / 0);
+    --cta-ext-2: 0 0 0 0 rgb(0 0 0 / 0);
+    box-shadow:
+      inset 6px 6px 12px var(--cta-sombra-honda),
+      inset -3px -3px 8px var(--cta-luz),
+      var(--cta-ext-1),
+      var(--cta-ext-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lf-cta {
+      transition: none;
+    }
+
+    .lf-cta__arrow {
+      transition: none !important;
+    }
   }
 
   .lf-cta__arrow {
@@ -476,7 +577,7 @@
     height: 1px;
     background: currentColor;
     position: relative;
-    transition: width 0.5s var(--lf-ease);
+    transition: width 0.4s var(--lf-ease);
   }
 
   .lf-cta__arrow::after {
@@ -491,18 +592,28 @@
     transform: rotate(45deg);
   }
 
-  .lf-cta:hover .lf-cta__arrow {
-    width: 2.25rem;
-  }
-
+  /* Sobre la tarjeta de papel (envío del formulario): píldora negra con el
+     mismo relieve neumórfico, en tonos oscuros, y relieve externo al pasar. */
   .lf-cta--dark {
-    background: var(--lf-ink);
+    --cta-base: #111111;
+    --cta-borde: #262626;
+    --cta-sombra: #000000;
+    --cta-sombra-honda: #000000;
+    --cta-luz: #2c2c2c;
     color: var(--lf-paper);
-    box-shadow: none;
   }
 
-  .lf-cta--dark::before {
-    background: var(--lf-char);
+  @media (hover: hover) and (pointer: fine) {
+    .lf-cta--dark:hover:not([disabled]) {
+      --cta-ext-1: 2px 3px 6px rgb(0 0 0 / 0.35);
+      --cta-ext-2: 0 12px 22px -12px rgb(0 0 0 / 0.5);
+    }
+  }
+
+  .lf-cta--dark:focus-visible {
+    outline-color: var(--lf-ink);
+    --cta-ext-1: 2px 3px 6px rgb(0 0 0 / 0.35);
+    --cta-ext-2: 0 12px 22px -12px rgb(0 0 0 / 0.5);
   }
 
   .lf-cta--block {
@@ -541,6 +652,48 @@
     }
   }
 
+  /* ───────────── Palabras manuscritas que se "escriben" ─────────────
+     Máscara con borde suave que descubre la palabra de izquierda a derecha, una
+     vez (Escrito.tsx pone data-escrito al entrar en pantalla). Solo con
+     JavaScript activo y sin prefers-reduced-motion: en cualquier otro caso la
+     palabra se ve completa desde el inicio. Si la hidratación fallara, una
+     animación de seguridad la descubre a los 3,5 s. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .lf-escribir {
+      -webkit-mask-image: linear-gradient(90deg, #000 44%, transparent 56%);
+      mask-image: linear-gradient(90deg, #000 44%, transparent 56%);
+      -webkit-mask-size: 225% 100%;
+      mask-size: 225% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+      animation: lf-escribe-seguro 0.01s 3.5s forwards;
+    }
+
+    .lf-escribir[data-escrito="true"] {
+      animation: lf-escribe var(--esc-dur, 1200ms) cubic-bezier(0.45, 0.05, 0.3, 1) var(--esc-retraso, 0ms) both;
+    }
+
+    @keyframes lf-escribe {
+      from {
+        -webkit-mask-position: 100% 0;
+        mask-position: 100% 0;
+      }
+      to {
+        -webkit-mask-position: 0% 0;
+        mask-position: 0% 0;
+      }
+    }
+
+    @keyframes lf-escribe-seguro {
+      to {
+        -webkit-mask-position: 0% 0;
+        mask-position: 0% 0;
+      }
+    }
+  }
+
   /* Fotografía: blanco y negro con contraste natural. */
   .lf-bn {
     filter: grayscale(1) contrast(1.06) brightness(0.98);
@@ -564,18 +717,17 @@
     z-index: -2;
   }
 
+  /* Sin velo oscuro: la foto va tal cual. Solo se funde con el negro de la
+     página en el borde inferior (donde se apoya el video), para que no quede un
+     corte duro; no oscurece la imagen. */
+  .lf-hero__bg {
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
+  }
+
   .lf-hero__bg img {
     object-fit: cover;
     object-position: 50% 30%;
-  }
-
-  .lf-hero__veil {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(ellipse 60% 55% at 50% 46%, rgb(9 9 9 / 0.86) 0%, rgb(9 9 9 / 0.55) 55%, rgb(9 9 9 / 0.25) 100%),
-      linear-gradient(to bottom, rgb(9 9 9 / 0.55) 0%, transparent 22%, transparent 62%, var(--lf-ink) 100%);
   }
 
   .lf-hero__top {
@@ -627,12 +779,15 @@
   .lf-badge {
     position: relative;
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.6rem;
     padding: 0.55rem 1rem 0.55rem 0.95rem;
     border-radius: 999px;
-    background: rgb(242 238 232 / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(242 238 232 / 0.16);
+    /* Fichas con fondo propio: sobre la foto sin velo siguen leyéndose. */
+    background: rgb(9 9 9 / 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgb(242 238 232 / 0.2);
     overflow: hidden;
     isolation: isolate;
     transition:
@@ -642,10 +797,21 @@
   }
 
   .lf-badge__paises {
-    font-size: 0.71875rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--lf-mist-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .lf-badge__bandera {
+    display: inline-flex;
+  }
+
+  .lf-badge__bandera svg {
+    display: block;
+    width: 1.25rem;
+    height: 0.84rem;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(242 238 232 / 0.22);
   }
 
   .lf-badge__hora {
@@ -708,7 +874,7 @@
     }
 
     .lf-badge__paises {
-      letter-spacing: 0.08em;
+      gap: 0.2rem;
     }
   }
 
@@ -815,19 +981,31 @@
     text-decoration-color: rgb(242 238 232 / 0.55);
   }
 
-  .lf-horarios {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem 1.25rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    color: var(--lf-mist-2);
+  .lf-hero__video-icono {
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    margin-left: 0.55em;
+    vertical-align: -0.38em;
+    color: var(--lf-paper);
   }
 
-  .lf-horarios b {
-    color: var(--lf-paper);
-    font-weight: 600;
+  /* Texto sobre la foto sin velo: una sombra muy suave mantiene la lectura sin
+     oscurecer la imagen. (No se aplica a la cifra: lleva degradé en el texto.) */
+  .lf-titular__linea,
+  .lf-titular__enfasis,
+  .lf-hero__nota,
+  .lf-wordmark {
+    text-shadow: 0 1px 22px rgb(0 0 0 / 0.45);
+  }
+
+  .lf-hero__nota {
+    color: rgb(242 238 232 / 0.85);
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.95), 0 0 2px rgb(0 0 0 / 0.6);
+  }
+
+  .lf-titular__escrito {
+    display: inline-block;
   }
 
   /* Entrada del titular: líneas que suben dentro de su máscara. */
@@ -871,18 +1049,109 @@
     margin-top: calc(-1 * var(--lf-solapa));
   }
 
-  .lf-video {
-    position: relative;
+  /* Ventana de escritorio (estilo macOS) que enmarca el video. */
+  .lf-ventana {
     max-width: 62rem;
     margin-inline: auto;
-    aspect-ratio: 16 / 9;
-    background: #000;
-    border-radius: 3px;
+    border-radius: 12px;
     overflow: hidden;
+    background: #1d1d1f;
+    transform-origin: 50% 100%;
     box-shadow:
       0 0 0 1px var(--lf-line-strong),
       0 50px 120px -30px rgb(0 0 0 / 0.95),
       0 30px 60px -40px rgb(0 0 0 / 0.9);
+  }
+
+  .lf-ventana__barra {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr) 3.4rem;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding-inline: 0.9rem;
+    background: linear-gradient(to bottom, #2e2e30, #252527);
+    border-bottom: 1px solid rgb(0 0 0 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .lf-ventana__puntos {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .lf-ventana__puntos i {
+    width: 0.72rem;
+    height: 0.72rem;
+    border-radius: 999px;
+    background: #ff5f57;
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25);
+  }
+
+  .lf-ventana__puntos i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .lf-ventana__puntos i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .lf-ventana__url {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 24rem;
+    margin-inline: auto;
+    height: 1.55rem;
+    border-radius: 6px;
+    background: rgb(0 0 0 / 0.32);
+    color: var(--lf-mist);
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .lf-ventana__url svg {
+    width: 0.7rem;
+    height: 0.7rem;
+    flex: none;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 40rem) {
+    .lf-ventana {
+      border-radius: 9px;
+    }
+
+    .lf-ventana__barra {
+      height: 2.1rem;
+      grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem;
+      padding-inline: 0.7rem;
+    }
+
+    .lf-ventana__puntos {
+      gap: 0.32rem;
+    }
+
+    .lf-ventana__puntos i {
+      width: 0.55rem;
+      height: 0.55rem;
+    }
+
+    .lf-ventana__url {
+      height: 1.35rem;
+      font-size: 0.625rem;
+    }
+  }
+
+  .lf-video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
   }
 
   .lf-video iframe {
@@ -954,21 +1223,24 @@
     color: var(--lf-paper);
   }
 
-  /* El video crece un poco mientras entra en pantalla. */
+  /* La ventana del video entra inclinada hacia atrás (perspectiva 3D) y se
+     endereza al ritmo del scroll hasta quedar plana cuando su centro llega al
+     centro de la pantalla. Sin soporte de animation-timeline lo hace
+     VideoVsl.tsx con requestAnimationFrame (mismos valores). */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .lf-video {
-        animation: lf-video-crece linear both;
+      .lf-ventana {
+        animation: lf-ventana-endereza linear both;
         animation-timeline: view();
-        animation-range: entry 0% cover 45%;
+        animation-range: entry 0% cover 50%;
       }
 
-      @keyframes lf-video-crece {
+      @keyframes lf-ventana-endereza {
         from {
-          scale: 0.9;
+          transform: perspective(1400px) rotateX(18deg) scale(0.92);
         }
         to {
-          scale: 1;
+          transform: perspective(1400px) rotateX(0deg) scale(1);
         }
       }
 
@@ -1027,6 +1299,174 @@
     font-family: var(--lf-serif);
     font-size: 1.35rem;
     line-height: 1.2;
+  }
+
+  /* ── Hora por país: tablero de salidas (split-flap) ── */
+  .lf-hora__tablero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+  }
+
+  .lf-hora__bandera svg {
+    display: block;
+    width: 1.8rem;
+    height: 1.2rem;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(242 238 232 / 0.25);
+  }
+
+  .lf-hora__cifras,
+  .lf-hora__nombre {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14rem;
+  }
+
+  .lf-hora__cifras {
+    font-family: var(--lf-num);
+    font-size: 1.6rem;
+    letter-spacing: 0;
+  }
+
+  .lf-hora__dos {
+    padding-inline: 0.04em;
+    line-height: 1;
+    transform: translateY(-0.06em);
+    color: var(--lf-mist);
+  }
+
+  .lf-hora__h {
+    margin-left: 0.3rem;
+    font-size: 0.55em;
+    letter-spacing: 0.12em;
+    color: var(--lf-mist-2);
+  }
+
+  .lf-hora__nombre {
+    font-family: var(--font-lf-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .lf-hora__nombre .lf-flap {
+    width: 0.86em;
+  }
+
+  .lf-flap {
+    --alto: 1.3em;
+    position: relative;
+    display: inline-block;
+    width: 0.76em;
+    height: var(--alto);
+    line-height: var(--alto);
+    text-align: center;
+    color: var(--lf-paper);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .lf-flap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgb(0 0 0 / 0.75);
+    z-index: 3;
+  }
+
+  .lf-flap__hojas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .lf-flap__m {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+  }
+
+  .lf-flap__m > span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: block;
+    height: var(--alto);
+    line-height: var(--alto);
+  }
+
+  .lf-flap__m--sup {
+    top: 0;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(to bottom, #262626, #1d1d1d);
+    transform-origin: 50% 100%;
+  }
+
+  .lf-flap__m--sup > span {
+    top: 0;
+  }
+
+  .lf-flap__m--inf {
+    bottom: 0;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(to bottom, #1a1a1a, #222);
+    transform-origin: 50% 0;
+  }
+
+  .lf-flap__m--inf > span {
+    bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lf-hora__bandera {
+      animation: lf-bandera-entra 0.5s var(--lf-ease) both;
+    }
+
+    .lf-flap__m--cae {
+      animation: lf-flap-cae 0.28s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+      animation-delay: calc(var(--k, 0) * 45ms);
+    }
+
+    .lf-flap__m--sube {
+      animation: lf-flap-sube 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      animation-delay: calc(var(--k, 0) * 45ms + 0.27s);
+    }
+
+    @keyframes lf-flap-cae {
+      from {
+        transform: perspective(260px) rotateX(0deg);
+        opacity: 1;
+      }
+      99% {
+        opacity: 1;
+      }
+      to {
+        transform: perspective(260px) rotateX(-90deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes lf-flap-sube {
+      from {
+        transform: perspective(260px) rotateX(90deg);
+      }
+      to {
+        transform: perspective(260px) rotateX(0deg);
+      }
+    }
+
+    @keyframes lf-bandera-entra {
+      from {
+        opacity: 0;
+        transform: translateY(0.35rem);
+      }
+    }
   }
 
   .lf-contador {
@@ -1437,6 +1877,7 @@
 
   .lf-indice__marco {
     position: relative;
+    isolation: isolate;
     height: 100%;
     overflow: hidden;
     border-radius: 2px;
@@ -1466,7 +1907,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(9 9 9 / 0.85), transparent 40%);
+    background: linear-gradient(to top, rgb(9 9 9 / 0.62), transparent 42%);
     pointer-events: none;
   }
 
@@ -1478,7 +1919,10 @@
     font-family: var(--lf-num);
     font-size: clamp(5rem, 9vw, 8.5rem);
     line-height: 0.9;
-    color: var(--lf-paper);
+    /* Contraste contra la foto: el número se invierte según lo que hay detrás
+       (blanco + difference: claro sobre zonas oscuras, oscuro sobre claras). */
+    color: #fff;
+    mix-blend-mode: difference;
     letter-spacing: -0.06em;
   }
 
@@ -1556,23 +2000,117 @@
     position: relative;
   }
 
-  .lf-regalo {
-    margin-top: 0.5rem;
+  /* ── Los 2 regalos: paquetes con cinta, etiqueta y moño ── */
+  .lf-label--regalo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--lf-paper);
+  }
+
+  .lf-label__icono {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+  }
+
+  .lf-regalos {
+    margin-top: 1.5rem;
     display: grid;
-    gap: 0.75rem;
+    gap: 1rem;
   }
 
   @media (min-width: 40rem) {
-    .lf-regalo {
+    .lf-regalos:not(.lf-regalos--compacto) {
       grid-template-columns: 1fr 1fr;
     }
   }
 
-  .lf-regalo > div {
-    padding: 1.1rem 1.25rem 1.25rem;
+  .lf-regalo-tarjeta {
+    position: relative;
+    overflow: hidden;
+    padding: 4.1rem 4rem 1.5rem 1.4rem;
     border: 1px solid var(--lf-line-strong);
-    border-radius: 2px;
-    background: rgb(242 238 232 / 0.03);
+    border-radius: 3px;
+    background:
+      linear-gradient(160deg, rgb(242 238 232 / 0.11), rgb(242 238 232 / 0.025) 62%),
+      var(--lf-soft);
+    box-shadow:
+      inset 0 1px 0 rgb(242 238 232 / 0.14),
+      0 26px 44px -30px rgb(0 0 0 / 0.95);
+  }
+
+  /* Cinta vertical con un hilo rojo al centro (el rojo funcional de "En vivo"). */
+  .lf-regalo-tarjeta__cinta {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 1.5rem;
+    width: 1.15rem;
+    background: linear-gradient(90deg, rgb(242 238 232 / 0.08), rgb(242 238 232 / 0.2) 50%, rgb(242 238 232 / 0.08));
+  }
+
+  .lf-regalo-tarjeta__cinta::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    translate: -50% 0;
+    background: var(--lf-live);
+    opacity: 0.85;
+  }
+
+  /* Etiqueta con cola de golondrina. */
+  .lf-regalo-tarjeta__tag {
+    position: absolute;
+    left: 0;
+    top: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.35rem 0.5rem 0.9rem;
+    background: var(--lf-paper);
+    color: var(--lf-ink);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    line-height: 1;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%);
+  }
+
+  .lf-regalo-tarjeta__icono {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .lf-regalo-tarjeta__n {
+    font-family: var(--lf-num);
+    letter-spacing: 0.02em;
+    opacity: 0.6;
+  }
+
+  .lf-regalo-tarjeta__titulo {
+    font-family: var(--lf-serif);
+    font-weight: 500;
+    font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .lf-regalos--compacto .lf-regalo-tarjeta {
+    padding: 3.5rem 3.4rem 1.2rem 1.1rem;
+  }
+
+  .lf-regalos--compacto .lf-regalo-tarjeta__cinta {
+    right: 1.1rem;
+    width: 0.95rem;
+  }
+
+  .lf-regalos--compacto .lf-regalo-tarjeta__titulo {
+    font-size: 1.4rem;
   }
 
   /* ───────────── 5. Tira de fotos ───────────── */
@@ -1580,6 +2118,15 @@
   .lf-tira {
     padding-block: var(--lf-section) 0;
     overflow: hidden;
+  }
+
+  /* Titular de la tira: antes era una etiqueta diminuta; ahora es un titular. */
+  .lf-tira__titulo {
+    max-width: 24ch;
+    margin-inline: auto;
+    font-size: clamp(2rem, 6.4vw, 4.6rem);
+    line-height: 1;
+    text-wrap: balance;
   }
 
   .lf-tira__fila {
@@ -1720,9 +2267,8 @@
       margin-top: calc(var(--lf-linea-nombre) * -1 + 0.75rem);
     }
 
-    /* Como en "Quién es Pilar Sousa": la foto acompaña la lectura, pero SOLO
-       con la biografía abierta ("Leer más"). Cerrada, la foto queda quieta. */
-    .lf-lucas__grid:has(.lf-pliegue[data-abierto="true"]) .lf-lucas__foto {
+    /* La foto acompaña la lectura de la biografía completa. */
+    .lf-lucas__foto {
       position: sticky;
       top: 6rem;
     }
@@ -1748,112 +2294,6 @@
     .lf-lucas__texto {
       padding-top: calc(var(--lf-linea-nombre) + clamp(1.5rem, 3vw, 2.75rem));
     }
-  }
-
-  /* "Leer más" (mismo mecanismo que el de Pilar Sousa): la fila pasa de 0fr a
-     1fr y la altura se anima sola, sin medir. */
-  .lf-pliegue {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.7s var(--lf-ease);
-  }
-
-  .lf-pliegue[data-abierto="true"] {
-    grid-template-rows: 1fr;
-  }
-
-  .lf-pliegue__recorte {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .lf-pliegue__contenido {
-    opacity: 0;
-    translate: 0 -0.75rem;
-    transition:
-      opacity 0.7s var(--lf-ease),
-      translate 0.7s var(--lf-ease);
-  }
-
-  .lf-pliegue[data-abierto="true"] .lf-pliegue__contenido {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lf-pliegue,
-    .lf-pliegue__contenido {
-      transition: none;
-    }
-  }
-
-  .lf-leer-mas {
-    margin-top: 1.75rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    min-height: 2.75rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--lf-ink);
-    cursor: pointer;
-    border-radius: 999px;
-  }
-
-  .lf-leer-mas__texto {
-    position: relative;
-    padding-bottom: 0.25rem;
-  }
-
-  .lf-leer-mas__texto::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: rgb(9 9 9 / 0.6);
-    transform: scaleX(0.5);
-    transform-origin: left;
-    transition: transform 0.5s var(--lf-ease);
-  }
-
-  .lf-leer-mas:hover .lf-leer-mas__texto::after {
-    transform: scaleX(1);
-  }
-
-  .lf-leer-mas__icono {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    border: 1px solid rgb(9 9 9 / 0.3);
-    background: rgb(9 9 9 / 0.03);
-    transition:
-      border-color 0.3s,
-      background-color 0.3s;
-  }
-
-  .lf-leer-mas__icono svg {
-    width: 0.95rem;
-    transition: transform 0.5s var(--lf-ease);
-  }
-
-  .lf-leer-mas--abierto .lf-leer-mas__icono svg {
-    transform: rotate(180deg);
-  }
-
-  .lf-leer-mas:hover .lf-leer-mas__icono {
-    border-color: var(--lf-ink);
-    background: rgb(9 9 9 / 0.07);
-  }
-
-  .lf-leer-mas:focus-visible {
-    outline: 2px solid var(--lf-ink);
-    outline-offset: 4px;
   }
 
   .lf-lucas__entrada {
@@ -2122,40 +2562,42 @@
     object-position: 50% 40%;
   }
 
+  /* Composición del cierre: texto centrado y corto (titular + una línea +
+     botón), sobre la foto. En celular va abajo, al alcance del pulgar; desde
+     tablet va arriba, para no tapar a Lucas, que queda en la mitad inferior
+     izquierda de la foto. */
   .lf-final::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      linear-gradient(to bottom, rgb(9 9 9 / 0.55) 0%, rgb(9 9 9 / 0.3) 30%, rgb(9 9 9 / 0.55) 62%, var(--lf-ink) 100%),
-      linear-gradient(to right, rgb(9 9 9 / 0.78), transparent 72%);
+    background: linear-gradient(
+      to bottom,
+      rgb(9 9 9 / 0.5) 0%,
+      rgb(9 9 9 / 0.36) 28%,
+      rgb(9 9 9 / 0.5) 62%,
+      var(--lf-ink) 100%
+    );
   }
 
-  /* Desde tablet, el texto del cierre va a la derecha (Lucas queda a la
-     izquierda de la foto) y la oscuridad del degradé se pasa a ese lado. */
   @media (min-width: 48rem) {
     .lf-final::before {
-      background:
-        linear-gradient(to bottom, rgb(9 9 9 / 0.55) 0%, rgb(9 9 9 / 0.3) 30%, rgb(9 9 9 / 0.55) 62%, var(--lf-ink) 100%),
-        linear-gradient(to left, rgb(9 9 9 / 0.82), transparent 70%);
+      background: linear-gradient(
+        to bottom,
+        rgb(9 9 9 / 0.82) 0%,
+        rgb(9 9 9 / 0.62) 30%,
+        rgb(9 9 9 / 0.2) 58%,
+        rgb(9 9 9 / 0.45) 82%,
+        var(--lf-ink) 100%
+      );
     }
+  }
 
-    .lf-final__contenido {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      text-align: right;
-    }
-
-    .lf-final__contenido .lf-cierre__frase,
-    .lf-final__contenido .lf-cierre__frase .lf-it {
-      margin-left: auto;
-    }
-
-    .lf-final__contenido .lf-horarios {
-      justify-content: flex-end !important;
-    }
+  .lf-final__contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 
   .lf-final__cierre {
@@ -2168,6 +2610,13 @@
     padding-block: clamp(3.5rem, 11vh, 8rem) clamp(1.5rem, 5vh, 4.5rem);
   }
 
+  @media (min-width: 48rem) {
+    .lf-final__cierre {
+      align-items: flex-start;
+      padding-block: clamp(4.5rem, 14vh, 9rem) clamp(1.5rem, 4vh, 3rem);
+    }
+  }
+
   .lf-final .lf-pie {
     border-top: 1px solid var(--lf-line);
   }
@@ -2176,21 +2625,36 @@
     font-family: var(--lf-serif);
     font-weight: 500;
     text-transform: uppercase;
-    font-size: clamp(1.65rem, min(5.6vw, 6.6vh), 5.2rem);
-    line-height: 0.96;
+    font-size: clamp(1.9rem, min(7.4vw, 6.4vh), 4rem);
+    line-height: 0.98;
     letter-spacing: -0.012em;
-    max-width: 16ch;
+    max-width: 17ch;
     text-wrap: balance;
   }
 
+  /* La segunda parte de la frase: una línea corta, en manuscrito. */
   .lf-cierre__frase .lf-it {
     display: block;
-    margin-top: 0.25em;
+    margin: 0.9rem auto 0;
     text-transform: none;
-    color: var(--lf-mist);
+    color: var(--lf-paper);
+    opacity: 0.88;
     max-width: 30ch;
-    font-size: 1.08em;
-    line-height: 1.08;
+    font-size: clamp(1.15rem, min(4.6vw, 3.4vh), 1.6rem);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 48rem) {
+    .lf-cierre__frase {
+      max-width: 26ch;
+      font-size: clamp(2.4rem, min(4.2vw, 6.4vh), 4rem);
+    }
+
+    .lf-cierre__frase .lf-it {
+      max-width: 46ch;
+      font-size: clamp(1.3rem, min(2.1vw, 3.8vh), 2rem);
+    }
   }
 
   /* Mientras se descubre: la foto se acerca y el texto sube. La línea de tiempo
@@ -2300,7 +2764,236 @@
     color: var(--lf-paper);
   }
 
-  /* ───────────── CTA flotante ─────────────
+  /* ───────────── Popup de registro (hoja inferior / modal) ─────────────
+     <dialog> nativo (Dialog.tsx, unstyled). Celular: hoja que sube desde abajo,
+     a todo el ancho, con área segura; el contenido se desplaza dentro y la
+     barra superior (asa + cerrar) queda fija. Desde 40rem: modal centrado.
+     Entrada y salida con @starting-style + allow-discrete (sin JavaScript). Los
+     colores del ::backdrop van literales: no dependen de las variables de la landing. */
+
+  .lf-hoja {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 92dvh;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--lf-paper);
+    color: var(--lf-ink);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-bottom: 8rem;
+    box-shadow: 0 -30px 80px -24px rgb(0 0 0 / 0.75);
+    transform: translateY(100%);
+    transition:
+      transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+
+  .lf-hoja[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .lf-hoja[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .lf-hoja::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 0.4s ease,
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+
+  .lf-hoja[open]::backdrop {
+    background: rgb(5 5 5 / 0.72);
+  }
+
+  @starting-style {
+    .lf-hoja[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .lf-hoja {
+      inset: 0;
+      margin: auto;
+      width: min(31rem, calc(100vw - 2rem));
+      height: fit-content;
+      max-height: min(90dvh, 52rem);
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 1px rgb(242 238 232 / 0.1),
+        0 60px 120px -30px rgb(0 0 0 / 0.9);
+      opacity: 0;
+      transform: translateY(0.9rem) scale(0.97);
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease,
+        overlay 0.35s allow-discrete,
+        display 0.35s allow-discrete;
+    }
+
+    .lf-hoja[open] {
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      .lf-hoja[open] {
+        opacity: 0;
+        transform: translateY(0.9rem) scale(0.97);
+      }
+    }
+  }
+
+  /* Con movimiento reducido: solo un fundido corto, sin desplazamiento. */
+  @media (prefers-reduced-motion: reduce) {
+    .lf-hoja {
+      transform: none;
+      opacity: 0;
+      transition:
+        opacity 0.15s ease,
+        overlay 0.15s allow-discrete,
+        display 0.15s allow-discrete;
+    }
+
+    .lf-hoja[open] {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .lf-hoja[open] {
+        opacity: 0;
+        transform: none;
+      }
+    }
+
+    .lf-hoja::backdrop {
+      transition-duration: 0.15s;
+    }
+  }
+
+  .lf-hoja__barra {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.25rem;
+    background: var(--lf-paper);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .lf-hoja__asa {
+    width: 2.5rem;
+    height: 4px;
+    border-radius: 999px;
+    background: rgb(9 9 9 / 0.22);
+  }
+
+  .lf-hoja__cerrar {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--lf-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.2s,
+      transform 0.16s ease-out;
+  }
+
+  .lf-hoja__cerrar svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .lf-hoja__cerrar:active {
+    transform: scale(0.94);
+    background: rgb(9 9 9 / 0.1);
+  }
+
+  .lf-hoja__cerrar:focus-visible {
+    outline: 2px solid var(--lf-ink);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lf-hoja__cerrar:hover {
+      background: rgb(9 9 9 / 0.07);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    /* Modal: sin asa; el botón de cerrar queda fijo arriba a la derecha. */
+    .lf-hoja__barra {
+      height: 0;
+      background: transparent;
+      cursor: default;
+    }
+
+    .lf-hoja__asa {
+      display: none;
+    }
+
+    .lf-hoja__cerrar {
+      top: 0.75rem;
+      translate: 0;
+    }
+  }
+
+  /* El formulario dentro del popup: la hoja ya es el papel. */
+  .lf-hoja .lf-form {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    scroll-margin-top: 0;
+  }
+
+  .lf-hoja .lf-form::before {
+    display: none;
+  }
+
+  .lf-hoja .lf-form__head {
+    padding: 0.25rem 1.5rem 1.25rem;
+  }
+
+  .lf-hoja .lf-form__body {
+    padding: 1.5rem 1.5rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 40rem) {
+    .lf-hoja .lf-form__head {
+      padding: 2.25rem 3.5rem 1.5rem;
+    }
+
+    .lf-hoja .lf-form__body {
+      padding: 1.75rem 2rem 2rem;
+    }
+  }
+
+/* ───────────── CTA flotante ─────────────
      Celular y tablet: una píldora discreta abajo, centrada, sobre el área
      segura (no una franja que tape la pantalla). Escritorio: barra fina
      arriba. Se esconde mientras se ve el CTA del hero, el video, el
@@ -2330,11 +3023,7 @@
   @media (max-width: 63.99rem) {
     .lf-barra .lf-cta {
       width: min(calc(100vw - 2.5rem), 20rem);
-      min-height: 3.25rem;
-      border-radius: 999px;
-      box-shadow:
-        0 0 0 1px rgb(9 9 9 / 0.4),
-        0 18px 40px -12px rgb(0 0 0 / 0.85);
+      min-height: 3.5rem;
     }
   }
 
@@ -2404,11 +3093,19 @@
       object-position: 50% 62%;
     }
 
-    /* Arriba oscuro (marca + titular), al medio se deja ver Lucas en su
-       escritorio, abajo se funde con el negro del video. */
-    .lf-hero__veil {
-      background:
-        linear-gradient(to bottom, rgb(9 9 9 / 0.86) 0%, rgb(9 9 9 / 0.62) 26%, rgb(9 9 9 / 0.5) 46%, rgb(9 9 9 / 0.74) 66%, rgb(9 9 9 / 0.94) 84%, var(--lf-ink) 100%);
+    /* Velo suave solo en celular: el titular ("Director de Marca Personal")
+       no se leía sobre la foto. Más denso arriba, donde va el texto. */
+    .lf-hero__bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgb(9 9 9 / 0.55) 0%,
+        rgb(9 9 9 / 0.4) 45%,
+        rgb(9 9 9 / 0.25) 100%
+      );
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -2615,6 +3312,7 @@
 
   .lf-pmov__foto {
     position: relative;
+    isolation: isolate;
     aspect-ratio: 4 / 5;
     overflow: hidden;
     border-radius: 2px;
@@ -2639,7 +3337,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(9 9 9 / 0.8), transparent 42%);
+    background: linear-gradient(to top, rgb(9 9 9 / 0.58), transparent 44%);
   }
 
   .lf-pmov__num {
@@ -2651,7 +3349,8 @@
     font-size: clamp(4.5rem, 22vw, 6.5rem);
     line-height: 1;
     letter-spacing: -0.06em;
-    color: var(--lf-paper);
+    color: #fff;
+    mix-blend-mode: difference;
   }
 
   .lf-pmov__texto {

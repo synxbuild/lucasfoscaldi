@@ -3,7 +3,7 @@
 Documento vivo. Se actualiza después de cada fase. Si otra persona u otra
 cuenta de Claude continúa el proyecto, empieza por aquí (y por `AGENTS.md`).
 
-Última actualización: 2026-12-11, fases 1 a 3 (auditoría, dirección e
+Última actualización: 2026-12-12, ronda de feedback del cliente (ver el final del documento).
 implementación). QA en curso.
 
 ---
@@ -79,16 +79,16 @@ sofisticación. Referencia: revista de negocios premium, no curso online.
 
 | # | Sección | Archivo | Composición | Movimiento |
 | --- | --- | --- | --- | --- |
-| 1 | Hero | `_sections/Hero.tsx` | Escena del estudio en B/N a pantalla completa, con viñeta central. El titular es arquitectónico: "USD" en versalita junto a "10.000" gigante en itálica. Debajo, la bajada, el CTA, la nota de acceso y la hora por país | Entrada del titular por líneas (~1 s). Paralaje del fondo ligado al scroll |
-| 2 | Video + registro | `_sections/Registro.tsx` | El VSL sube sobre el final del hero (continuación natural) y debajo va el formulario en papel. En escritorio, a la izquierda: ficha del evento, cuenta regresiva y horarios. En móvil, el formulario va primero | El video crece de 0,9 a 1 al entrar en pantalla |
+| 1 | Hero | `_sections/Hero.tsx` | Escena del estudio en B/N a pantalla completa, **sin velo oscuro** (la foto va tal cual; solo se funde con el negro en el borde inferior). Titular: "USD" en versalita junto a "10.000" en Helvetica con un degradé gris claro que se desplaza como una ola lenta. Debajo, el CTA (abre el popup), la nota "Acceso 100% gratuito · Clase en vivo" con icono de video y la hora por país en fichas **con banderas SVG** (`Flag.tsx`) | Entrada del titular por líneas (~1 s). "10.000" cuenta de 0 a 10.000 en ~1,3 s (ease-out; estático en SSR/sin JS/reduced-motion). "Director de Marca Personal" se escribe de izquierda a derecha (`Escrito.tsx`). Paralaje del fondo ligado al scroll |
+| 2 | Video + registro | `_sections/Registro.tsx` | El VSL va dentro de una **ventana estilo macOS** (tres puntos + barra de direcciones) y sube sobre el final del hero. Debajo, el formulario en papel. En escritorio, a la izquierda: ficha del evento (la **hora rota por país** en un tablero split-flap, `HoraPaises.tsx`) y cuenta regresiva. Se quitó la lista de horarios de debajo del contador. En móvil, el formulario va primero | La ventana entra inclinada hacia atrás (rotateX 18°, escala 0,92) y se endereza ligada al scroll (`animation-timeline: view()`, con respaldo rAF en `VideoVsl.tsx`); plana con reduced-motion. El tablero cambia de país cada 5 s con giro por carácter (aria-live apagado; lista completa para lectores de pantalla; quieto con reduced-motion) |
 | 3 | Programa | `_sections/Programa.tsx` + `ProgramaLista.tsx` | Índice fotográfico: marco sticky con la foto y el número del capítulo activo, y la lista numerada de los 5 capítulos. El 05 muestra los 2 regalos como dos fichas. En móvil, cada capítulo lleva su foto | Fundido cruzado de fotos y resaltado del capítulo en el centro de la pantalla. Sin secuestro del scroll |
 | 4 | Tira | `_sections/Tira.tsx` | "4 años viajando por el mundo…": dos filas de fotos en sentidos opuestos | Marquesina lenta (70 y 85 s), con pausa al pasar el mouse. Con reduced-motion, una fila quieta y deslizable |
-| 5 | Lucas | `_sections/Lucas.tsx` + `LeerMas.tsx` | Página "de revista" en papel: nombre a todo el ancho ("LUCAS" / *Foscaldi*), con el retrato en B/N al lado del apellido. A la vista queda solo la entrada; los 4 hitos se abren con "Leer más" (mismo mecanismo que "Quién es Pilar Sousa": rejilla 0fr→1fr, `inert`, flecha que gira). En escritorio el retrato es sticky y acompaña la lectura al abrir la biografía. En móvil, foto arriba y texto debajo | El nombre se cierra desde los lados, el retrato se revela y el pliegue se abre animado |
+| 5 | Lucas | `_sections/Lucas.tsx` | Página "de revista" en papel: nombre a todo el ancho ("LUCAS" / *Foscaldi*), con el retrato en B/N al lado del apellido. **La biografía se muestra completa siempre** (se quitó "Leer más" y `LeerMas.tsx`). En escritorio el retrato es sticky y acompaña la lectura. En móvil, foto arriba y texto debajo | El nombre se cierra desde los lados y el retrato se revela |
 | 6 | Alumnos | `_sections/Alumnos.tsx` + `AlumnosVitrina.tsx` | Caso destacado (video y resultado en serif) con el índice de los 5 casos, que muestra nombre y cambio de rol. Lleva el aviso de resultados no típicos | Fundido al cambiar de caso. Sin autoplay |
-| 7 | Cierre + pie (fusionados) | `_sections/Final.tsx` + `AjusteFinal.tsx` | Un solo bloque: foto de Dubái en B/N, la frase central de la oferta, CTA, nota y horarios, con el pie (marca, privacidad, cookies, ©) en la base. Queda debajo de la landing (sticky, `bottom: 0`, detrás de `<main>`): al terminar "Casos reales" el contenido sube como una cortina y lo descubre. Si el contenido no entra en la pantalla, `AjusteFinal` lo devuelve al flujo normal | La foto se acerca y el texto sube mientras se descubre (línea de tiempo = salida de `<main>`, `timeline-scope`) |
+| 7 | Cierre + pie (fusionados) | `_sections/Final.tsx` + `AjusteFinal.tsx` | Un solo bloque: foto de Dubái en B/N y, encima, texto **centrado y corto**: titular en serif, una línea manuscrita y el CTA (abre el popup). En escritorio el texto va arriba, sobre el cielo, sin tapar a Lucas; en celular va abajo, al alcance del pulgar. Pie en la base. Queda debajo de la landing (sticky, `bottom: 0`, detrás de `<main>`): al terminar "Casos reales" el contenido sube como una cortina. Si no entra en la pantalla, `AjusteFinal` lo devuelve al flujo normal | La foto se acerca y el texto sube mientras se descubre (línea de tiempo = salida de `<main>`, `timeline-scope`) |
 | — | Barra fija | `_components/BarraFija.tsx` | CTA abajo en móvil y arriba en escritorio. Se esconde en el hero, el formulario y el cierre | Deslizamiento |
 
-Todos los CTA ("Reservar mi lugar") llevan a `#registro`, que es la tarjeta del
+Todos los CTA ("Reservar mi lugar") abren el **popup de registro** (`RegistroPopup.tsx`: hoja inferior en celular, modal centrado en escritorio, con el mismo `RegistroForm`). El formulario en línea (`#registro`) se mantiene como tarjeta del
 formulario, a un scroll del hero.
 
 ## 6. Arquitectura técnica
@@ -102,7 +102,7 @@ formulario, a un scroll del hero.
   landing.
 - Componentes cliente: `VideoVsl`, `RegistroForm`, `Contador`,
   `CifraContador`, `ProgramaLista`, `AlumnosVitrina`, `BarraFija`,
-  `LeerMas`, `Grano`, `AjusteFinal` y, para celular, `ProgramaCarrusel`,
+  `Grano`, `AjusteFinal` y, para celular, `ProgramaCarrusel`,
   `AlumnosGaleria`, `RevelarFoto` y `CarruselControles` (con el hook
   `useCarrusel`). El resto son Server Components.
 - Imágenes con `next/image` e imports estáticos de `_assets/*.webp`. La
@@ -420,3 +420,26 @@ hasta el final (`AjusteFinal`).
    fotos).
 4. Con el dominio y Vercel definidos, desplegar el preview y medir Lighthouse
    y Core Web Vitals.
+
+
+---
+
+## Ronda de feedback del cliente (2026-12-12)
+
+| # | Cambio | Dónde |
+| --- | --- | --- |
+| 1-2 | "10.000": cuenta 0 → 10.000 en ~1,3 s (ease-out cúbico, una vez; SSR/sin JS/reduced-motion muestran 10.000 fijo) y degradé gris claro animado dentro de los dígitos (`lf-ola`, 9 s; quieto con reduced-motion) | `CifraContador.tsx`, `.lf-cifra__vivo` |
+| 3 | Sin velo oscuro en el hero; las fichas de horario y la nota llevan fondo/sombra propios para seguir leyéndose sobre la foto clara | `Hero.tsx`, `.lf-hero__bg`, `.lf-badge` |
+| 4-5 | Icono de video junto a "Clase en vivo"; banderas SVG en las fichas | `Hero.tsx`, `Flag.tsx`, `Horarios.tsx` |
+| 6 | VSL en ventana macOS con inclinación 3D ligada al scroll | `VideoVsl.tsx`, `.lf-ventana` |
+| 7-8 | Hora por país rotando (split-flap) y se eliminó la lista de horarios | `HoraPaises.tsx`, `Registro.tsx` |
+| 9 | Palabras manuscritas que se "escriben" (máscara con borde suave, una vez): hero, "la masterclass", "En vivo.", titular de la tira, "reales". No se aplica al apellido "Foscaldi" (mix-blend en celular) ni al cierre (aparece con la cortina) | `Escrito.tsx`, `.lf-escribir` |
+| 10 | CTA = botón que abre el popup. `Dialog.tsx` ganó la prop `unstyled`. La página exporta `viewport` con `viewportFit: cover` e `interactiveWidget: resizes-content` | `Cta.tsx`, `RegistroPopup.tsx`, `.lf-hoja`, `page.tsx` |
+| 11 | Foto del capítulo 01 reemplazada por la de `../Fotos` (1440 px); la anterior (760 px) quedó en `_respaldo/` | `_assets/capitulo-modelo.webp` |
+| 12 | Números de los capítulos con `mix-blend-mode: difference` | `.lf-indice__num`, `.lf-pmov__num` |
+| 13 | Regalos como paquetes: cinta con hilo rojo, etiqueta "REGALO 01/02", icono | `Regalos.tsx`, `.lf-regalo-tarjeta` |
+| 14 | "4 años viajando…" pasa a titular (h2) | `Tira.tsx`, `.lf-tira__titulo` |
+| 15 | Biografía completa, sin "Leer más" | `Lucas.tsx` |
+| 16 | Carátulas de los 5 testimonios (fotograma del segundo 2 con ffmpeg) | `_assets/poster-*.webp`, `_assets/posters.ts` |
+| 17 | Cierre rediseñado: centrado, titular + línea manuscrita + CTA | `Final.tsx`, `.lf-final__*` |
+| 18 | CTA neumórfico (píldora con sombras internas, hover que las relaja y eleva, `:active` hundido, `:focus-visible` con anillo). Crédito Uiverse (adamgiebl, MIT) en `landing.css` | `.lf-cta` |

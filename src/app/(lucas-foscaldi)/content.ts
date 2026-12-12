@@ -89,6 +89,8 @@ export const VIDEO = {
   titulo: "Video de presentación de la masterclass",
   etiqueta: "Mirá el video",
   play: "Reproducir el video de presentación",
+  /** Texto de la barra de direcciones de la ventana del video (dominio real del registro publicado). */
+  ventana: "foscaldi.com/clase",
   /** Indicador propio cuando el navegador arranca el video sin sonido. */
   sonido: "Tocá para activar el sonido",
 };
@@ -97,11 +99,15 @@ export const REGISTRO = {
   titulo: "¿A dónde te enviamos el acceso?",
   lateralTitulo: { antes: "Una clase.", enfasis: "En vivo." },
   ficha: [
-    { etiqueta: "Fecha", valor: "Martes 15 de diciembre" },
-    { etiqueta: "Hora", valor: "19 h · Argentina" },
-    { etiqueta: "Formato", valor: "Clase en vivo" },
-    { etiqueta: "Acceso", valor: "100% gratuito · Te llega por email" },
+    { clave: "fecha", etiqueta: "Fecha", valor: "Martes 15 de diciembre" },
+    /* La hora se muestra rotando por país (HoraPaises); este valor es el texto base. */
+    { clave: "hora", etiqueta: "Hora", valor: "19 h · Argentina" },
+    { clave: "formato", etiqueta: "Formato", valor: "Clase en vivo" },
+    { clave: "acceso", etiqueta: "Acceso", valor: "100% gratuito · Te llega por email" },
   ],
+  /** Hora de la clase en cada país (lista completa para lectores de pantalla). */
+  horaPaisesAria: "Hora de la clase por país",
+  cerrar: "Cerrar",
   /** Solo para lectores de pantalla (la cuenta regresiva no lleva título visible). */
   contadorAria: "Cuenta regresiva para el comienzo de la clase",
   contadorUnidades: { d: "Días", h: "Horas", m: "Min", s: "Seg" },
@@ -169,6 +175,8 @@ export const PAISES = [
 export type FotoCapitulo = "modelo" | "primerCliente" | "ingresos" | "habilidades" | "regalos";
 
 export const PROGRAMA = {
+  /** Etiqueta de la cinta de cada regalo. */
+  regaloTag: "Regalo",
   titulo: { antes: "Todo lo que incluye", enfasis: "la masterclass" },
   capitulos: [
     {
@@ -177,7 +185,7 @@ export const PROGRAMA = {
       titulo: "Director de Marca Personal",
       texto: "Qué hace realmente un Director de Marca Personal y cómo funciona este modelo de negocio.",
       foto: "modelo",
-      alt: "Lucas Foscaldi en su escritorio, sosteniendo un billete de cien dólares.",
+      alt: "Lucas Foscaldi mirando a cámara, sentado frente a un escritorio sobre un fondo negro.",
     },
     {
       numero: "02",
@@ -240,7 +248,8 @@ export const REGALOS = [
 ] as const;
 
 export const TIRA = {
-  titulo: "4 años viajando por el mundo como Director de Marca Personal",
+  /** H2 completo: "4 años viajando por el mundo como Director de Marca Personal". */
+  titulo: { antes: "4 años viajando por el mundo como", enfasis: "Director de Marca Personal" },
   alt: "Lucas Foscaldi trabajando con clientes y marcas personales en distintos países.",
 };
 

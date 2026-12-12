@@ -2,6 +2,7 @@ import { ALUMNOS, ANCLAS } from "../content";
 import { AlumnosVitrina } from "../_components/AlumnosVitrina";
 import { AlumnosGaleria } from "../_components/AlumnosGaleria";
 import { Cta } from "../_components/Cta";
+import { Escrito } from "../_components/Escrito";
 
 /* 6 · Testimonios en video de alumnos de Lucas (contenido de la landing publicada). */
 export function Alumnos() {
@@ -12,7 +13,7 @@ export function Alumnos() {
           <div>
             <p className="lf-label">{ALUMNOS.etiqueta}</p>
             <h2 id="alumnos-titulo" className="lf-h2 mt-4">
-              {ALUMNOS.titulo.antes} <span className="lf-it">{ALUMNOS.titulo.enfasis}</span>
+              {ALUMNOS.titulo.antes} <Escrito className="lf-it">{ALUMNOS.titulo.enfasis}</Escrito>
             </h2>
           </div>
         </div>
