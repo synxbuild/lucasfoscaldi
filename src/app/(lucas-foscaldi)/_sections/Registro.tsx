@@ -23,7 +23,21 @@ export function Registro() {
               {REGISTRO.ficha.map((fila) => (
                 <div key={fila.etiqueta}>
                   <dt className="lf-label">{fila.etiqueta}</dt>
-                  <dd>{fila.clave === "hora" ? <HoraPaises /> : fila.valor}</dd>
+                  <dd>
+                    {fila.clave === "hora" ? (
+                      <HoraPaises />
+                    ) : (
+                      <>
+                        {fila.valor}
+                        {"nota" in fila && fila.nota ? (
+                          <>
+                            <span className="lf-ficha__sep"> · </span>
+                            <span className="lf-ficha__nota">{fila.nota}</span>
+                          </>
+                        ) : null}
+                      </>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -32,7 +46,7 @@ export function Registro() {
           </div>
 
           <div id={ANCLAS.registro} className="order-1 lg:order-2 scroll-mt-6 lg:scroll-mt-24" data-barra>
-            <RegistroForm />
+            <RegistroForm tituloId="registro-titulo" />
           </div>
         </div>
       </div>

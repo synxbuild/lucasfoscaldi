@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { getAttribution } from "@/lib/attribution";
 import { useLeadForm } from "@/lib/leads/useLeadForm";
 import type { LeadFieldErrors } from "@/lib/leads/schema";
-import { LANDING, PAISES, REGISTRO } from "../content";
+import { LANDING, REGISTRO } from "../content";
+import { PaisSelect } from "./PaisSelect";
 
 /*
   Registro a la masterclass en 2 pasos, con la misma lógica que el registro
@@ -151,7 +152,6 @@ export function RegistroForm({ tituloId }: { tituloId?: string }) {
   const [paisElegido, setPaisElegido] = useState<string | null>(null);
   const paisSugerido = useSyncExternalStore(sinSuscripcion, paisPorZona, () => PAIS_POR_DEFECTO);
   const pais = paisElegido ?? paisSugerido;
-  const paisActual = PAISES.find((p) => p.valor === pais) ?? PAISES[0];
 
   /* Errores que devuelve el servidor: vuelven al paso 1, donde están los campos. */
   const [vistos, setVistos] = useState(erroresServidor);
@@ -271,7 +271,7 @@ export function RegistroForm({ tituloId }: { tituloId?: string }) {
   return (
     <form ref={formRef} className="lf-form" noValidate onSubmit={alEnviar} aria-describedby={ids.estado}>
       <div className="lf-form__head">
-        <h2 id={tituloId} className="lf-form__title">{REGISTRO.titulo}</h2>
+        <h2 id={tituloId} tabIndex={-1} className="lf-form__title">{REGISTRO.titulo}</h2>
       </div>
 
       <div className="lf-form__body">
@@ -321,25 +321,8 @@ export function RegistroForm({ tituloId }: { tituloId?: string }) {
           <div className="lf-field">
             <label htmlFor={ids.whatsapp}>{REGISTRO.campos.whatsapp}</label>
             <div className="lf-telefono">
-              <div className="relative">
-                <select
-                  id={ids.pais}
-                  name="country"
-                  aria-label={REGISTRO.campos.pais}
-                  className="lf-input lf-select lf-select--oculto"
-                  value={pais}
-                  onChange={(e) => setPaisElegido(e.target.value)}
-                >
-                  {PAISES.map((p) => (
-                    <option key={p.valor} value={p.valor}>
-                      {p.nombre} +{p.valor === "1809" ? "1 809" : p.valor}
-                    </option>
-                  ))}
-                </select>
-                <span className="lf-select__valor" aria-hidden="true">
-                  <b>{paisActual.iso}</b> +{paisActual.valor === "1809" ? "1 809" : paisActual.valor}
-                </span>
-              </div>
+              <PaisSelect id={ids.pais} value={pais} onChange={setPaisElegido} />
+              <input type="hidden" name="country" value={pais} />
               <input
                 id={ids.whatsapp}
                 name="phone"

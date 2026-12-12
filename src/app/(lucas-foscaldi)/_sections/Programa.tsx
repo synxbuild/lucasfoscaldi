@@ -3,7 +3,7 @@ import { Cta } from "../_components/Cta";
 import { Escrito } from "../_components/Escrito";
 import { ProgramaLista } from "../_components/ProgramaLista";
 import { ProgramaCarrusel } from "../_components/ProgramaCarrusel";
-import { ProgramaPin } from "../_components/ProgramaPin";
+import { ProgramaPila } from "../_components/ProgramaPila";
 import modelo from "../_assets/capitulo-modelo.webp";
 import primerCliente from "../_assets/capitulo-primer-cliente.webp";
 import ingresos from "../_assets/capitulo-ingresos.webp";
@@ -25,9 +25,9 @@ export function Programa() {
           <ProgramaLista fotos={{ modelo, primerCliente, ingresos, habilidades, regalos }} />
         </div>
         <div className="lf-solo-movil">
-          {/* Celular (< 768 px): capítulos pegados al scroll. Tablet: carrusel. */}
-          <div className="lf-prog-pin">
-            <ProgramaPin fotos={{ modelo, primerCliente, ingresos, habilidades, regalos }} />
+          {/* Celular (< 768 px): tarjetas apiladas. Tablet: carrusel. */}
+          <div className="lf-prog-pila">
+            <ProgramaPila fotos={{ modelo, primerCliente, ingresos, habilidades, regalos }} />
           </div>
           <div className="lf-prog-carrusel">
             <ProgramaCarrusel fotos={{ modelo, primerCliente, ingresos, habilidades, regalos }} />

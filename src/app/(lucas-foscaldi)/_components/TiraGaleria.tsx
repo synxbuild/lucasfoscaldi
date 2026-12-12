@@ -6,8 +6,8 @@ import { TIRA } from "../content";
 /*
   Galería de viaje: dos filas que se desplazan sin parar en sentidos opuestos.
 
-  - Toque / clic en la galería: pausa y las fotos pasan a color. Otro toque (o
-    el botón) la reanuda. Al salir de pantalla se reanuda y vuelve al blanco y
+  - Toque / clic en la galería: pausa y las fotos pasan a color. Otro toque la
+    reanuda. Al salir de pantalla se reanuda y vuelve al blanco y
     negro.
   - Arrastrar (dedo o mouse) pausa y mueve las dos filas con el dedo; al soltar
     conserva un poco de inercia. El recorrido es un bucle sin costura: cada
@@ -18,9 +18,10 @@ import { TIRA } from "../content";
     algo que mover.
   - prefers-reduced-motion: no hay desplazamiento automático, pero se puede
     arrastrar igual (y el toque sigue alternando el color).
-  - Accesibilidad: las fotos son decorativas (aria-hidden); el control para
-    teclado y lector de pantalla es el botón, que además mueve la galería con
-    las flechas izquierda y derecha cuando está en pausa.
+  - Accesibilidad: las fotos son decorativas (alt vacío). No hay botón visible:
+    la superficie es un grupo enfocable (Tab); Enter o espacio pausan y
+    reanudan, y en pausa las flechas izquierda y derecha la mueven. El anillo de
+    foco solo aparece con :focus-visible (teclado).
   - touch-action: pan-y en la superficie: el scroll vertical de la página sigue
     funcionando y los gestos horizontales son de la galería.
 */
@@ -193,14 +194,34 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
     };
   }, []);
 
-  /* El estado de pausa cambia fuera del bucle (botón, toque): hay que despertarlo. */
+  /* El estado de pausa cambia fuera del bucle (teclado, toque): hay que despertarlo. */
   useEffect(() => {
     despertarRef.current();
   }, [pausa]);
 
   return (
     <div className="lf-tira__galeria" data-pausa={pausa ? "true" : undefined}>
-      <div ref={raizRef} className="lf-tira__superficie" aria-hidden="true">
+      {/* Sin botón visible: la propia galería es el control (foco con Tab). Enter
+          o espacio pausan y reanudan; en pausa, las flechas la mueven. */}
+      <div
+        ref={raizRef}
+        className="lf-tira__superficie"
+        role="group"
+        tabIndex={0}
+        aria-label={pausa ? TIRA.aria.pausa : TIRA.aria.movimiento}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fijarPausa(!pausaRef.current);
+          } else if (pausaRef.current && e.key === "ArrowLeft") {
+            e.preventDefault();
+            empujarRef.current(0.9);
+          } else if (pausaRef.current && e.key === "ArrowRight") {
+            e.preventDefault();
+            empujarRef.current(-0.9);
+          }
+        }}
+      >
         <div ref={refA} className="lf-tira__fila">
           {filaA}
         </div>
@@ -209,25 +230,6 @@ export function TiraGaleria({ filaA, filaB }: { filaA: ReactNode; filaB: ReactNo
         </div>
       </div>
 
-      <button
-        type="button"
-        className="lf-tira__pausa lf-label"
-        aria-label={pausa ? TIRA.control.seguirAria : TIRA.control.pausarAria}
-        onClick={() => fijarPausa(!pausa)}
-        onKeyDown={(e) => {
-          if (!pausaRef.current) return;
-          if (e.key === "ArrowLeft") empujarRef.current(0.9);
-          else if (e.key === "ArrowRight") empujarRef.current(-0.9);
-        }}
-      >
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-          {pausa ? <path d="M7 4.5v15l12-7.5z" /> : <path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" />}
-        </svg>
-        <span>{pausa ? TIRA.control.seguir : TIRA.control.pausar}</span>
-      </button>
-      <p className="lf-tira__ayuda lf-label" aria-hidden="true" data-visible={pausa ? "true" : undefined}>
-        {TIRA.control.ayuda}
-      </p>
     </div>
   );
 }

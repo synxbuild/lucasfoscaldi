@@ -81,14 +81,14 @@ sofisticación. Referencia: revista de negocios premium, no curso online.
 | --- | --- | --- | --- | --- |
 | 1 | Hero | `_sections/Hero.tsx` | Una pantalla exacta (100svh) en todos los tamaños: barra superior → titular ("USD" + "10.000" en Helvetica con degradé gris) → **VSL en ventana macOS** (`VideoVsl`, una sola instancia) → CTA (abre el popup) + nota con icono de video + fichas de horario con banderas SVG. Escena del estudio en B/N sin velo (en móvil, foto vertical y velo oscuro). Promesa, video y CTA forman un bloque compacto (huecos iguales de 16 px en móvil y hasta 28 px en escritorio, sin `space-between`); el alto que sobra queda arriba y abajo del bloque. El ancho de la ventana se calcula con `svh` (`.lf-hero__video .lf-ventana`): en escritorio más angosta que el contenido, en móvil todo el ancho. Tamaños del titular con `min(vw, svh)`. **Pantallas bajas:** con alto ≤ 44 rem (704 px) se ocultan las fichas de horario; con ≤ 33 rem, también la nota. El botón siempre queda dentro de la primera pantalla | Entrada del titular por líneas. "10.000" cuenta en ~1,3 s. "Director de Marca Personal" se escribe. La ventana del video carga casi plana (5°, escala 0,975) y se aplana por completo con los primeros 45 % de pantalla de scroll (`animation-timeline: scroll(root)`, respaldo rAF; plana con reduced-motion). Paralaje del fondo |
 | 2 | Registro | `_sections/Registro.tsx` | Ya sin video (pasó al hero). Filete fino que separa del hero, formulario en papel y, en escritorio, ficha del evento (hora rotando por país, `HoraPaises.tsx`) y cuenta regresiva. En móvil, el formulario va primero. Se quitó el efecto "el video cede" | Tablero split-flap cada 5 s (quieto con reduced-motion) |
-| 3 | Programa | `_sections/Programa.tsx` + `ProgramaLista.tsx` | Índice fotográfico: marco sticky con la foto y el número del capítulo activo, y la lista numerada de los 5 capítulos. El 05 muestra los 2 regalos como dos fichas. En móvil, cada capítulo lleva su foto | Fundido cruzado de fotos y resaltado del capítulo en el centro de la pantalla. Sin secuestro del scroll En celular (< 768 px, con movimiento permitido) los 5 capítulos avanzan con el scroll vertical: pista de ~80 svh por capítulo con escenario sticky (`ProgramaPin.tsx`, `.lf-ppin`), `animation-timeline` sobre la pista, contador 01/05 y barra de progreso; respaldo rAF (`--lf-p`). Con reduced-motion, lista apilada. Tablet conserva el carrusel |
+| 3 | Programa | `_sections/Programa.tsx` + `ProgramaLista.tsx` | Índice fotográfico: marco sticky con la foto y el número del capítulo activo, y la lista numerada de los 5 capítulos. El 05 muestra los 2 regalos como dos fichas. En móvil, cada capítulo lleva su foto | Fundido cruzado de fotos y resaltado del capítulo en el centro de la pantalla. Sin secuestro del scroll En celular (< 768 px, con movimiento permitido) los 5 capítulos son tarjetas apiladas tipo mazo: cada una es sticky y la siguiente sube y se apila encima; las anteriores asoman arriba, achicadas y oscurecidas (`ProgramaPila.tsx`, `.lf-pstack`, `view-timeline` por tarjeta y `timeline-scope`; respaldo rAF con `--p`). Con reduced-motion, lista simple. Tablet conserva el carrusel |
 | 4 | Tira | `_sections/Tira.tsx` | "4 años viajando por el mundo…": dos filas de fotos en sentidos opuestos | Marquesina lenta (70 y 85 s), con pausa al pasar el mouse. Con reduced-motion, una fila quieta y deslizable |
 | 5 | Lucas | `_sections/Lucas.tsx` | Página "de revista" en papel: nombre a todo el ancho ("LUCAS" / *Foscaldi*), con el retrato en B/N al lado del apellido. **La biografía se muestra completa siempre** (se quitó "Leer más" y `LeerMas.tsx`). En escritorio el retrato es sticky y acompaña la lectura. En móvil, foto arriba y texto debajo | El nombre se cierra desde los lados y el retrato se revela |
 | 6 | Alumnos | `_sections/Alumnos.tsx` + `AlumnosVitrina.tsx` | Caso destacado (video y resultado en serif) con el índice de los 5 casos, que muestra nombre y cambio de rol. Lleva el aviso de resultados no típicos | Fundido al cambiar de caso. Sin autoplay |
 | 7 | Cierre + pie (fusionados) | `_sections/Final.tsx` + `AjusteFinal.tsx` | Un solo bloque: foto de Dubái en B/N y, encima, texto **centrado y corto**: titular en serif, una línea manuscrita y el CTA (abre el popup). En escritorio el texto va arriba, sobre el cielo, sin tapar a Lucas; en celular va abajo, al alcance del pulgar. Pie en la base. Queda debajo de la landing (sticky, `bottom: 0`, detrás de `<main>`): al terminar "Casos reales" el contenido sube como una cortina. Si no entra en la pantalla, `AjusteFinal` lo devuelve al flujo normal | La foto se acerca y el texto sube mientras se descubre (línea de tiempo = salida de `<main>`, `timeline-scope`) |
 | — | Barra fija | `_components/BarraFija.tsx` | CTA abajo en móvil y arriba en escritorio. Se esconde en el hero, el formulario y el cierre | Deslizamiento |
 
-Todos los CTA ("Reservar mi lugar") abren el **popup de registro** (`RegistroPopup.tsx`: hoja inferior en celular, modal centrado en escritorio, con el mismo `RegistroForm`). El formulario en línea (`#registro`) se mantiene como tarjeta del
+El CTA del hero lleva con scroll suave al formulario en línea (`#registro`); todos los demás ("Reservar mi lugar") abren el **popup de registro** (`RegistroPopup.tsx`: modal centrado con vidrio en todos los tamaños, con el mismo `RegistroForm`). El formulario en línea (`#registro`) se mantiene como tarjeta del
 formulario, a un scroll del hero.
 
 ## 6. Arquitectura técnica
@@ -460,3 +460,34 @@ hasta el final (`AjusteFinal`).
 Verificado con Chrome (emulación) a 390×844, 375×667, 360×740 y 1440×900;
 sin scroll horizontal. Falta probar el arrastre con un dedo real en iPhone.
 
+
+
+### Promesa del hero, CTAs, popup, banderas y pila (2026-12-12, tarde)
+
+- **Promesa del hero en 3 variantes** (provisorio, el cliente elige): `?promesa=a|b|c`
+  (un efecto de cliente, `PromesaVariante.tsx`, copia el valor a `data-promesa` del
+  hero; la página sigue estática; por defecto A). Texto: "Cómo superar los USD
+  10.000/mes trabajando con pocos clientes como Director de Marca Personal"
+  (antes decía "mensuales"; la redacción vieja queda en un comentario de
+  `content.ts`). A: todo en Cormorant, cifra ~2,4×. B: lockup con la cifra en
+  Helvetica, USD arriba a la izquierda y /mes sobre la base. C: oración en
+  minúsculas con la cifra destacada. Al elegir, borrar `PromesaVariante.tsx` y los
+  bloques `[data-promesa]` que no ganen en `landing.css`. El título SEO usa "/mes".
+- **CTAs:** el del hero es un `<a href="#registro">` con scroll suave (instantáneo
+  con reduced-motion) y foco al título del formulario (no a un campo: no abre el
+  teclado). Los demás abren el popup.
+- **Popup:** siempre centrado (tarjeta de hasta 88 svh, 16 px de margen, área
+  segura, scroll interno) sobre un `<dialog>` del tamaño del viewport visible
+  (`visualViewport` → `--lf-vvh/--lf-vvt`, así el teclado no lo desacomoda).
+  Vidrio: tarjeta translúcida con `backdrop-filter` + barra superior esmerilada
+  con grano. Sin arrastre para cerrar. Foco inicial en el título.
+- **Código de país con bandera:** `PaisSelect.tsx` reemplaza al `<select>` (un
+  `<option>` no admite SVG): combobox/listbox ARIA con teclado, escritura rápida y
+  filas de 44 px. `Flag.tsx` suma las 13 banderas que faltaban (los 20 países).
+- **Programa en celular:** pila de tarjetas (ver tabla). `ProgramaPin` y `.lf-ppin` se
+  eliminaron.
+- **Ficha "Acceso":** en celular, "100% gratuito" y debajo (más chico, apagado) "Te
+  llega por email"; en escritorio, una línea con "·".
+- **Galería de viaje:** sin botón Pausar/Seguir (se quitó `TIRA.control`). La
+  superficie es un grupo enfocable: Enter/espacio pausan, flechas la mueven en
+  pausa, anillo solo con `:focus-visible`.

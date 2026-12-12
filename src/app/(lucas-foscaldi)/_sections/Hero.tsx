@@ -5,6 +5,7 @@ import { Horarios } from "../_components/Horarios";
 import { CifraContador } from "../_components/CifraContador";
 import { Grano } from "../_components/Grano";
 import { Escrito } from "../_components/Escrito";
+import { PromesaVariante } from "../_components/PromesaVariante";
 import { VideoVsl } from "../_components/VideoVsl";
 import escena from "../_assets/escena-estudio.webp";
 import escenaMovil from "../_assets/capitulo-regalos.webp";
@@ -34,7 +35,8 @@ export function Hero() {
   const t = HERO.titulo;
   const fondo = fondoHero();
   return (
-    <section className="lf-hero" aria-label="Presentación de la masterclass">
+    <section className="lf-hero" data-promesa="a" aria-label="Presentación de la masterclass">
+      <PromesaVariante />
       <div className="lf-hero__bg" aria-hidden="true">
         <picture>
           <source media="(max-width: 767px)" srcSet={fondo.movil} sizes="100vw" />
@@ -59,19 +61,20 @@ export function Hero() {
 
       <div className="lf-wrap lf-hero__body">
         <h1 className="lf-titular">
-          <span className="lf-titular__linea lf-in" style={{ "--i": 0 } as React.CSSProperties}>
+          <span className="lf-titular__antes lf-in" style={{ "--i": 0 } as React.CSSProperties}>
             {t.antes}
-          </span>
-          {" "}
+          </span>{" "}
           <span className="lf-titular__cifra lf-in" style={{ "--i": 1 } as React.CSSProperties}>
-            <span className="lf-titular__usd">USD</span>{" "}
+            <span className="lf-titular__usd">{t.usd}</span>{" "}
             <CifraContador valor={Number(t.cifra.replace(/\D/g, ""))} />
-          </span>
-          {" "}
-          <span className="lf-titular__linea lf-titular__linea--doble lf-in" style={{ "--i": 2 } as React.CSSProperties}>
-            <span>{t.medio[0]}</span> <span>{t.medio[1]}</span>
-          </span>
-          {" "}
+            <span className="lf-titular__mensual">
+              <span aria-hidden="true">{t.mensual}</span>
+              <span className="sr-only"> al mes</span>
+            </span>
+          </span>{" "}
+          <span className="lf-titular__resto lf-in" style={{ "--i": 2 } as React.CSSProperties}>
+            {t.resto}
+          </span>{" "}
           <span className="lf-titular__enfasis lf-in" style={{ "--i": 3 } as React.CSSProperties}>
             <Escrito retraso={500} className="lf-titular__escrito">
               {t.enfasis}
@@ -84,7 +87,7 @@ export function Hero() {
         </div>
 
         <div className="lf-hero__accion lf-in-fade" style={{ "--i": 4 } as React.CSSProperties} data-barra>
-          <Cta />
+          <Cta irAlFormulario />
           <p className="lf-label lf-hero__nota">
             {CTA.nota.antes} <strong>{CTA.nota.destacado}</strong> {CTA.nota.despues}
             <svg className="lf-hero__video-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">

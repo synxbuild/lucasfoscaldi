@@ -918,63 +918,60 @@
     position: relative;
   }
 
+  /* ───────────── Promesa del hero (H1) ─────────────
+     Tres composiciones de la MISMA frase, elegibles con data-promesa="a|b|c"
+     en .lf-hero (?promesa= la cambia, ver PromesaVariante.tsx; por defecto A).
+     El DOM es siempre el orden de la frase:
+       antes · [USD · cifra · /mes] · resto · énfasis manuscrito.
+     --s es el tamaño de la línea base; todo lo demás va en em para que las
+     tres variantes escalen igual. El tope por svh mantiene el CTA en la
+     primera pantalla. */
   .lf-titular {
-    margin-top: 0;
-    font-family: var(--lf-serif);
+    --lf-serif-txt: var(--font-lf-display), Georgia, serif;
+    --s: min(5.4vw, calc((100vw - 2 * var(--lf-gutter)) / 17), 3.2svh);
+    margin: 0;
+    font-family: var(--lf-serif-txt);
+    font-size: var(--s);
     font-weight: 500;
+    line-height: 1.18;
     text-transform: uppercase;
-    line-height: 0.92;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.115em;
+    font-variant-numeric: lining-nums;
     display: flex;
     flex-direction: column;
     align-items: center;
+    text-align: center;
   }
 
-  .lf-titular__linea {
+  @media (min-width: 48rem) {
+    .lf-titular {
+      --s: min(clamp(1.1rem, 2.1vw, 2.5rem), 3.5svh);
+    }
+  }
+
+  .lf-titular__antes,
+  .lf-titular__resto {
     display: block;
-    /* El segundo término garantiza que "con pocos clientes como" (la línea más
-       larga, ~13,6 em) entre en una sola línea en cualquier celular. */
-    font-size: min(clamp(1.05rem, 3.9vw, 3.35rem), calc((100vw - 2 * var(--lf-gutter)) / 14), 3.2svh);
     text-wrap: balance;
-    max-width: 22ch;
   }
 
-  /* "mensuales trabajando / con pocos clientes como": dos líneas fijas. En
-     pantallas angostas cada línea puede volver a partirse sola. */
-  .lf-titular__linea--doble {
-    max-width: none;
-  }
-
-  .lf-titular__linea--doble > span {
-    display: block;
-  }
-
-  /* La cifra en Helvetica Now Display: limpia, sin la itálica de antes. */
   .lf-titular__cifra {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     justify-content: center;
-    gap: 0.06em;
-    font-family: var(--lf-num);
-    font-style: normal;
-    font-weight: 400;
-    /* El tope por alto (vh) solo actúa en pantallas anchas y bajas
-       (notebooks): ahí el titular se achica para que el botón entre en la
-       primera pantalla. En celulares y monitores grandes no cambia nada. */
-    font-size: min(clamp(3.2rem, 20vw, 12.5rem), 12.5svh);
-    line-height: 0.82;
-    letter-spacing: -0.035em;
-    margin-block: 0.1em 0.1em;
-    font-variant-numeric: lining-nums;
   }
 
-  .lf-titular__usd {
-    font-size: 0.2em;
-    font-style: normal;
+  .lf-titular__usd,
+  .lf-titular__mensual {
+    display: block;
+  }
+
+  /* "/mes": parte del lockup de la cifra, más chico y más liviano que los
+     dígitos, en minúsculas y pegado a ellos. */
+  .lf-titular__mensual {
+    text-transform: none;
+    letter-spacing: 0.01em;
     font-weight: 400;
-    letter-spacing: 0.02em;
-    margin-top: 0.5em;
-    padding-right: 0.25em;
   }
 
   /* "Director de Marca Personal", manuscrito (Biro Script). */
@@ -985,33 +982,194 @@
     font-style: normal;
     font-weight: 400;
     text-transform: none;
+    letter-spacing: 0;
     font-size: min(clamp(1.6rem, 6.6vw, 5.4rem), 5svh);
     line-height: 1;
-    letter-spacing: 0;
     text-wrap: balance;
   }
 
-  /* Celular: promesa más grande y con aire entre líneas, y el manuscrito se
-     monta sobre el borde superior de la ventana del video con
-     mix-blend-mode: difference (como los números de los capítulos): blanco
-     sobre lo oscuro, se invierte donde pasa por lo claro del video. */
   @media (max-width: 47.99rem) {
-    .lf-hero__body {
-      --lf-hueco: clamp(0.75rem, 2.2svh, 1.1rem);
-    }
-
-    .lf-titular__linea {
-      font-size: min(5.7vw, calc((100vw - 2 * var(--lf-gutter)) / 15.2), 3.5svh);
-      line-height: 1.14;
-    }
-
-    /* El manuscrito queda arriba del video, sin pisarlo, para que se lea. */
     .lf-titular__enfasis {
-      margin-top: 0.2em;
       font-size: min(7.6vw, 4.4svh);
       -webkit-text-stroke: 0.35px currentColor;
       color: var(--lf-paper);
     }
+  }
+
+  /* ── A · Editorial unificada ──
+     Todo en Cormorant, cifra incluida (cifras alineadas a la altura de las
+     capitales, no las "antiguas" de Cormorant). La cifra va a ~2,1 veces la
+     línea y comparte renglón con USD y MENSUALES, sobre la misma base. */
+  .lf-hero[data-promesa="a"] .lf-titular__cifra {
+    margin-block: 0.28em 0.3em;
+  }
+
+  .lf-hero[data-promesa="a"] .lf-titular__usd {
+    margin-right: 0.45em;
+  }
+
+  .lf-hero[data-promesa="a"] .lf-titular__mensual {
+    margin-left: 0.06em;
+    font-size: 1.2em;
+    opacity: 0.88;
+  }
+
+  .lf-hero[data-promesa="a"] .lf-cifra {
+    font-size: 2.45em;
+    letter-spacing: 0.015em;
+    line-height: 1;
+    -webkit-text-stroke: 0.5px var(--lf-paper);
+  }
+
+  .lf-hero[data-promesa="a"] .lf-cifra__punto,
+  .lf-hero[data-promesa="c"] .lf-cifra__punto {
+    font-size: 1em;
+    font-weight: inherit;
+    margin-inline: 0.02em 0.01em;
+  }
+
+  .lf-hero[data-promesa="a"] .lf-titular__resto {
+    max-width: 20em;
+  }
+
+  /* ── B · Lockup ──
+     Cifra en Helvetica a ~2,3 veces la línea; USD y MENSUALES apilados y
+     chicos a su derecha, uno a la altura del borde superior de la cifra y el
+     otro sobre su base. Las líneas de arriba y abajo toman el ancho del lockup
+     (contain: inline-size: no empujan al contenedor, que mide lo que el
+     lockup). */
+  .lf-hero[data-promesa="b"] .lf-titular {
+    --s: min(4.7vw, calc((100vw - 2 * var(--lf-gutter)) / 19), 2.9svh);
+    display: grid;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    row-gap: 0.7em;
+    justify-items: stretch;
+  }
+
+  .lf-hero[data-promesa="b"] .lf-titular__antes,
+  .lf-hero[data-promesa="b"] .lf-titular__resto {
+    contain: inline-size;
+  }
+
+  .lf-hero[data-promesa="b"] .lf-titular__antes {
+    text-align: justify;
+    text-align-last: justify;
+    letter-spacing: 0.2em;
+    word-spacing: -0.05em;
+    margin-right: -0.2em;
+  }
+
+  /* El manuscrito es más ancho que el lockup: no cuenta para el ancho del
+     contenedor y se centra desbordando parejo a ambos lados. */
+  .lf-hero[data-promesa="b"] .lf-titular__enfasis {
+    contain: inline-size;
+    display: flex;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .lf-hero[data-promesa="b"] .lf-titular__cifra {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: 1fr 1fr;
+    justify-content: center;
+    column-gap: 0.12em;
+    align-items: stretch;
+  }
+
+  .lf-hero[data-promesa="b"] .lf-cifra {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-family: var(--lf-num);
+    font-size: 3em;
+    line-height: 0.8;
+    letter-spacing: -0.035em;
+    font-weight: 400;
+    padding-block: 0.04em 0;
+    align-self: center;
+  }
+
+  /* USD arriba a la izquierda (a la altura del borde superior de la cifra) y
+     /mes sobre su base, a la derecha: se lee en orden, de izquierda a derecha. */
+  .lf-hero[data-promesa="b"] .lf-titular__usd {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin-top: 0.1em;
+    margin-right: 0.28em;
+    font-size: 0.8em;
+    line-height: 1;
+    letter-spacing: 0.2em;
+  }
+
+  .lf-hero[data-promesa="b"] .lf-titular__mensual {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 0.12em;
+    margin-left: 0.18em;
+    font-family: var(--lf-num);
+    font-size: 1.05em;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  /* ── C · Oración en minúsculas ──
+     Un titular serif más grande que se lee de corrido; la cifra se destaca
+     por tamaño y trazo dentro de la misma oración, no como bloque aparte. */
+  .lf-hero[data-promesa="c"] .lf-titular {
+    --s: min(7.8vw, calc((100vw - 2 * var(--lf-gutter)) / 12.2), 4.5svh);
+    display: block;
+    text-transform: none;
+    letter-spacing: -0.005em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 48rem) {
+    .lf-hero[data-promesa="c"] .lf-titular {
+      --s: min(clamp(1.5rem, 3.4vw, 3.6rem), 5svh);
+    }
+  }
+
+  .lf-hero[data-promesa="c"] .lf-titular__antes,
+  .lf-hero[data-promesa="c"] .lf-titular__resto,
+  .lf-hero[data-promesa="c"] .lf-titular__usd,
+  .lf-hero[data-promesa="c"] .lf-titular__mensual {
+    display: inline;
+  }
+
+  /* "USD 10.000/mes" nunca se parte: es el núcleo de la oración. */
+  .lf-hero[data-promesa="c"] .lf-titular__cifra {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .lf-hero[data-promesa="c"] .lf-titular__usd {
+    font-size: 0.62em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    vertical-align: 0.14em;
+    margin-right: 0.1em;
+  }
+
+  .lf-hero[data-promesa="c"] .lf-titular__mensual {
+    font-size: 0.62em;
+    opacity: 0.9;
+    margin-left: 0.08em;
+  }
+
+  .lf-hero[data-promesa="c"] .lf-cifra {
+    font-size: 1.55em;
+    line-height: 0.9;
+    letter-spacing: 0;
+    -webkit-text-stroke: 0.6px var(--lf-paper);
+  }
+
+  .lf-hero[data-promesa="c"] .lf-titular__enfasis {
+    margin-top: 0.3em;
   }
 
   .lf-hero__accion {
@@ -1046,7 +1204,10 @@
 
   /* Texto sobre la foto sin velo: una sombra muy suave mantiene la lectura sin
      oscurecer la imagen. (No se aplica a la cifra: lleva degradé en el texto.) */
-  .lf-titular__linea,
+  .lf-titular__antes,
+  .lf-titular__resto,
+  .lf-titular__usd,
+  .lf-titular__mensual,
   .lf-titular__enfasis,
   .lf-hero__nota,
   .lf-wordmark {
@@ -1373,6 +1534,34 @@
     line-height: 1.2;
   }
 
+  /* "100% gratuito · Te llega por email": en celular, dos líneas (la nota va
+     debajo, más chica y apagada, sin el "·"); desde 40 rem, una sola línea. */
+  .lf-ficha__sep {
+    display: none;
+  }
+
+  .lf-ficha__nota {
+    display: block;
+    margin-top: 0.3rem;
+    font-family: var(--font-lf-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: var(--lf-mist);
+  }
+
+  @media (min-width: 40rem) {
+    .lf-ficha__sep {
+      display: inline;
+    }
+
+    .lf-ficha__nota {
+      display: inline;
+      margin-top: 0;
+      font: inherit;
+      color: inherit;
+    }
+  }
+
   /* ── Hora por país: tablero de salidas (split-flap) ── */
   .lf-hora__tablero {
     display: flex;
@@ -1619,6 +1808,12 @@
     text-wrap: balance;
   }
 
+  /* El título recibe el foco por código (al abrir el popup o al llegar desde el
+     CTA del hero): un título no necesita anillo de foco. */
+  .lf-form__title:focus {
+    outline: none;
+  }
+
   .lf-form__body {
     padding: 1.75rem 2rem 2rem;
     display: grid;
@@ -1674,57 +1869,123 @@
   }
 
   .lf-telefono {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 7.25rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7.75rem) minmax(0, 1fr);
     gap: 0.5rem;
   }
 
-  .lf-select {
-    padding-right: 2rem;
-    background-image:
-      linear-gradient(45deg, transparent 50%, currentColor 50%),
-      linear-gradient(135deg, currentColor 50%, transparent 50%);
-    background-position:
-      calc(100% - 1.1rem) 52%,
-      calc(100% - 0.8rem) 52%;
-    background-size:
-      5px 5px,
-      5px 5px;
-    background-repeat: no-repeat;
-    text-overflow: ellipsis;
-  }
-
-  /* Selector de país: el select nativo (accesible y con teclado del sistema)
-     queda encima, transparente; debajo se ve el valor corto "AR +54". */
-  .lf-select--oculto {
-    position: relative;
-    z-index: 1;
-    color: transparent;
-    background-color: transparent;
-  }
-
-  .lf-select--oculto option {
-    color: var(--lf-ink);
-    background: var(--lf-white);
-  }
-
-  .lf-select__valor {
-    position: absolute;
-    inset: 0;
+  /* ── Selector de código de país con bandera (PaisSelect.tsx) ──
+     Botón (combobox) + lista absoluta bajo la fila del teléfono. Texto de 16 px
+     y filas de 2,75 rem: cómodo con el pulgar y sin zoom en iOS. */
+  .lf-pais__boton {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0 2rem 0 1rem;
-    border-radius: 2px;
-    background: var(--lf-white);
+    gap: 0.55rem;
+    padding: 0 0.75rem;
+    font: inherit;
     font-size: 1rem;
+    text-align: left;
     white-space: nowrap;
-    pointer-events: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .lf-select__valor b {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
+  .lf-pais__boton[aria-expanded="true"] {
+    border-color: var(--lf-ink);
+  }
+
+  .lf-pais__bandera {
+    flex: none;
+    width: 1.5rem;
+    height: 1rem;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(9 9 9 / 0.16);
+  }
+
+  .lf-pais__codigo {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lf-pais__flecha {
+    margin-left: auto;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    translate: 0 -0.12rem;
+    rotate: 45deg;
+    transition: rotate 0.2s var(--lf-ease);
+  }
+
+  .lf-pais__boton[aria-expanded="true"] .lf-pais__flecha {
+    translate: 0 0.08rem;
+    rotate: 225deg;
+  }
+
+  .lf-pais__lista {
+    position: absolute;
+    z-index: 20;
+    top: calc(3.25rem + 0.35rem);
+    left: 0;
+    right: 0;
+    max-height: min(16rem, 46svh);
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background: var(--lf-white);
+    color: var(--lf-ink);
+    border: 1px solid rgb(9 9 9 / 0.18);
+    border-radius: 4px;
+    box-shadow: 0 22px 44px -14px rgb(0 0 0 / 0.45);
+  }
+
+  .lf-pais__opcion {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border-radius: 3px;
+    font-size: 1rem;
+    line-height: 1.2;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .lf-pais__nombre {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lf-pais__num {
+    flex: none;
+    color: var(--lf-ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lf-pais__opcion[aria-selected="true"] .lf-pais__nombre {
+    font-weight: 700;
+  }
+
+  .lf-pais__opcion[data-activo="true"] {
+    background: rgb(9 9 9 / 0.07);
+  }
+
+  .lf-pais__opcion[aria-selected="true"]::after {
+    content: "";
+    flex: none;
+    width: 0.3rem;
+    height: 0.6rem;
+    margin-left: 0.15rem;
+    border-right: 1.75px solid currentColor;
+    border-bottom: 1.75px solid currentColor;
+    rotate: 40deg;
+    translate: 0 -0.1rem;
   }
 
   .lf-error {
@@ -2277,6 +2538,11 @@
     cursor: grabbing;
   }
 
+  .lf-tira__superficie:focus-visible {
+    outline: 2px solid var(--lf-paper);
+    outline-offset: -6px;
+  }
+
   .lf-tira__fila {
     position: relative;
     will-change: transform;
@@ -2291,59 +2557,6 @@
   /* En pausa, las fotos pasan a color. */
   .lf-tira__galeria[data-pausa="true"] .lf-tira__foto img {
     filter: none;
-  }
-
-  .lf-tira__pausa {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin: 1.4rem auto 0;
-    min-height: 2.75rem;
-    padding: 0.5rem 1.15rem;
-    border-radius: 999px;
-    color: var(--lf-paper);
-    box-shadow: inset 0 0 0 1px rgb(242 238 232 / 0.26);
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-    transition:
-      transform 0.16s var(--lf-ease),
-      box-shadow 0.3s,
-      background-color 0.3s;
-  }
-
-  .lf-tira__pausa svg {
-    width: 0.8rem;
-    height: 0.8rem;
-  }
-
-  .lf-tira__pausa:active {
-    transform: scale(0.97);
-  }
-
-  .lf-tira__pausa:focus-visible {
-    outline: 2px solid var(--lf-paper);
-    outline-offset: 3px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .lf-tira__pausa:hover {
-      background: rgb(242 238 232 / 0.08);
-      box-shadow: inset 0 0 0 1px rgb(242 238 232 / 0.45);
-    }
-  }
-
-  .lf-tira__ayuda {
-    height: 1.2em;
-    margin-top: 0.7rem;
-    text-align: center;
-    color: var(--lf-mist);
-    opacity: 0;
-    transition: opacity 0.3s ease-out;
-  }
-
-  .lf-tira__ayuda[data-visible="true"] {
-    opacity: 1;
   }
 
   /* ───────────── 6. Lucas ───────────── */
@@ -2898,118 +3111,153 @@
     color: var(--lf-paper);
   }
 
-  /* ───────────── Popup de registro (hoja inferior / modal) ─────────────
-     <dialog> nativo (Dialog.tsx, unstyled). Celular: hoja que sube desde abajo,
-     a todo el ancho, con área segura; el contenido se desplaza dentro y la
-     barra superior (asa + cerrar) queda fija. Desde 40rem: modal centrado.
-     Entrada y salida con @starting-style + allow-discrete (sin JavaScript). Los
-     colores del ::backdrop van literales: no dependen de las variables de la landing. */
+  /* ───────────── Popup de registro (modal centrado con vidrio) ─────────────
+     <dialog> nativo (Dialog.tsx, unstyled), SIEMPRE centrado: nunca hoja
+     inferior ni pantalla completa. El <dialog> es un contenedor transparente
+     del tamaño del viewport VISIBLE (--lf-vvh/--lf-vvt los fija RegistroPopup
+     con visualViewport: con el teclado abierto se recentra en lo que se ve) y
+     la tarjeta (.lf-hoja__card) se centra dentro, con 16 px de margen y el
+     área segura. Alto máximo 88 svh con scroll interno.
+
+     Vidrio: la tarjeta es papel translúcido con desenfoque del fondo y un
+     borde de luz; la barra superior fija (con el botón de cerrar) es una
+     segunda capa esmerilada con grano, bajo la que pasa el formulario al
+     desplazarse. Entrada y salida con @starting-style + allow-discrete (sin
+     JavaScript). Los colores del ::backdrop van literales. */
 
   .lf-hoja {
     position: fixed;
-    inset: auto 0 0 0;
-    margin: 0;
-    padding: 0;
+    inset: var(--lf-vvt, 0px) 0 auto 0;
+    box-sizing: border-box;
     width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 92dvh;
+    max-width: none;
+    height: var(--lf-vvh, 100dvh);
+    max-height: none;
+    margin: 0;
+    padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     border: 0;
-    border-radius: 22px 22px 0 0;
-    background: var(--lf-paper);
+    background: transparent;
     color: var(--lf-ink);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-padding-bottom: 8rem;
-    box-shadow: 0 -30px 80px -24px rgb(0 0 0 / 0.75);
-    transform: translateY(100%);
+    overflow: hidden;
+    place-items: center;
     transition:
-      transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
-      overlay 0.45s allow-discrete,
-      display 0.45s allow-discrete;
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
   }
 
   .lf-hoja[open] {
-    transform: none;
-  }
-
-  @starting-style {
-    .lf-hoja[open] {
-      transform: translateY(100%);
-    }
+    display: grid;
+    transition-duration: 0.34s;
   }
 
   .lf-hoja::backdrop {
     background: rgb(0 0 0 / 0);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
     transition:
-      background-color 0.4s ease,
-      overlay 0.4s allow-discrete,
-      display 0.4s allow-discrete;
+      background-color 0.2s ease,
+      backdrop-filter 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
   }
 
   .lf-hoja[open]::backdrop {
-    background: rgb(5 5 5 / 0.72);
+    background: rgb(5 5 5 / 0.7);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    transition-duration: 0.3s;
   }
 
   @starting-style {
     .lf-hoja[open]::backdrop {
       background: rgb(0 0 0 / 0);
+      -webkit-backdrop-filter: blur(0);
+      backdrop-filter: blur(0);
     }
   }
 
-  @media (min-width: 40rem) {
-    .lf-hoja {
-      inset: 0;
-      margin: auto;
-      width: min(31rem, calc(100vw - 2rem));
-      height: fit-content;
-      max-height: min(90dvh, 52rem);
-      border-radius: 6px;
-      box-shadow:
-        0 0 0 1px rgb(242 238 232 / 0.1),
-        0 60px 120px -30px rgb(0 0 0 / 0.9);
+  .lf-hoja__card {
+    position: relative;
+    width: min(31rem, 100%);
+    max-height: min(88svh, 100%);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 4rem 1.5rem;
+    border-radius: 18px;
+    background-color: rgb(244 241 235 / 0.9);
+    background-image: linear-gradient(155deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      inset 0 0 0 1px rgb(255 255 255 / 0.3),
+      0 0 0 1px rgb(9 9 9 / 0.28),
+      0 40px 90px -28px rgb(0 0 0 / 0.85);
+    opacity: 0;
+    transform: scale(0.95);
+    transition:
+      transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 0.16s ease-out;
+  }
+
+  .lf-hoja[open] .lf-hoja__card {
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.34s, 0.24s;
+  }
+
+  @starting-style {
+    .lf-hoja[open] .lf-hoja__card {
       opacity: 0;
-      transform: translateY(0.9rem) scale(0.97);
-      transition:
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.25s ease,
-        overlay 0.35s allow-discrete,
-        display 0.35s allow-discrete;
-    }
-
-    .lf-hoja[open] {
-      opacity: 1;
-      transform: none;
-    }
-
-    @starting-style {
-      .lf-hoja[open] {
-        opacity: 0;
-        transform: translateY(0.9rem) scale(0.97);
-      }
+      transform: scale(0.95);
     }
   }
 
-  /* Con movimiento reducido: solo un fundido corto, sin desplazamiento. */
+  /* Sin desenfoque disponible, o con "reducir transparencia": papel opaco. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lf-hoja__card {
+      background-color: var(--lf-paper);
+    }
+
+    .lf-hoja__barra {
+      background-color: rgb(244 241 235 / 0.96);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .lf-hoja__card {
+      background-color: var(--lf-paper);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .lf-hoja__barra {
+      background-color: var(--lf-paper);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .lf-hoja::backdrop,
+    .lf-hoja[open]::backdrop {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Con movimiento reducido: solo un fundido corto, sin escala. */
   @media (prefers-reduced-motion: reduce) {
-    .lf-hoja {
+    .lf-hoja__card,
+    .lf-hoja[open] .lf-hoja__card {
       transform: none;
-      opacity: 0;
-      transition:
-        opacity 0.15s ease,
-        overlay 0.15s allow-discrete,
-        display 0.15s allow-discrete;
-    }
-
-    .lf-hoja[open] {
-      opacity: 1;
+      transition-property: opacity;
+      transition-duration: 0.15s;
     }
 
     @starting-style {
-      .lf-hoja[open] {
-        opacity: 0;
+      .lf-hoja[open] .lf-hoja__card {
         transform: none;
       }
     }
@@ -3019,31 +3267,64 @@
     }
   }
 
+  /* Barra superior: segunda capa de vidrio, fija, que flota sobre la cabecera
+     del formulario (margen negativo: no ocupa lugar). Grano fino encima. */
   .lf-hoja__barra {
     position: sticky;
     top: 0;
     z-index: 5;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     height: 3.25rem;
-    background: var(--lf-paper);
-    touch-action: none;
-    cursor: grab;
+    margin-bottom: -3.25rem;
+    padding-right: 0.5rem;
+    background: linear-gradient(to bottom, rgb(250 248 244 / 0.42), rgb(244 241 235 / 0.3));
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+    border-radius: 18px 18px 0 0;
   }
 
-  .lf-hoja__asa {
-    width: 2.5rem;
-    height: 4px;
-    border-radius: 999px;
-    background: rgb(9 9 9 / 0.22);
+  /* Filo inferior: aparece al desplazar el formulario (sin soporte, queda tenue). */
+  .lf-hoja__barra::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1px;
+    background: rgb(9 9 9 / 0.12);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .lf-hoja__barra::after {
+      opacity: 0;
+      animation: lf-filo linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 3rem;
+    }
+
+    @keyframes lf-filo {
+      to {
+        opacity: 1;
+      }
+    }
+  }
+
+  .lf-hoja__barra::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("./_assets/grano-oscuro.png");
+    background-size: 160px;
+    opacity: 0.1;
+    mix-blend-mode: multiply;
+    pointer-events: none;
   }
 
   .lf-hoja__cerrar {
-    position: absolute;
-    top: 50%;
-    right: 0.5rem;
-    translate: 0 -50%;
+    position: relative;
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -3079,25 +3360,7 @@
     }
   }
 
-  @media (min-width: 40rem) {
-    /* Modal: sin asa; el botón de cerrar queda fijo arriba a la derecha. */
-    .lf-hoja__barra {
-      height: 0;
-      background: transparent;
-      cursor: default;
-    }
-
-    .lf-hoja__asa {
-      display: none;
-    }
-
-    .lf-hoja__cerrar {
-      top: 0.75rem;
-      translate: 0;
-    }
-  }
-
-  /* El formulario dentro del popup: la hoja ya es el papel. */
+  /* El formulario dentro del popup: la tarjeta ya es el papel. */
   .lf-hoja .lf-form {
     background: transparent;
     box-shadow: none;
@@ -3110,16 +3373,16 @@
   }
 
   .lf-hoja .lf-form__head {
-    padding: 0.25rem 1.5rem 1.25rem;
+    padding: 3.75rem 1.5rem 1.25rem;
   }
 
   .lf-hoja .lf-form__body {
-    padding: 1.5rem 1.5rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    padding: 1.5rem 1.5rem 1.75rem;
   }
 
   @media (min-width: 40rem) {
     .lf-hoja .lf-form__head {
-      padding: 2.25rem 3.5rem 1.5rem;
+      padding: 3.75rem 3rem 1.5rem;
     }
 
     .lf-hoja .lf-form__body {
@@ -3471,10 +3734,11 @@
     padding-top: 1.1rem;
   }
 
-  /* ── Programa en celular: capítulos pegados al scroll ──
-     Base = lista apilada (reduced-motion y sin pin). El pin es una capa
-     encima, solo < 768 px y con movimiento permitido. */
-  .lf-prog-pin {
+  /* ── Programa en celular: tarjetas apiladas ──
+     Base = lista vertical simple (reduced-motion y navegadores sin sticky). La
+     pila es una capa encima, solo < 768 px y con movimiento permitido. Ver
+     ProgramaPila.tsx. */
+  .lf-prog-pila {
     display: block;
   }
 
@@ -3483,7 +3747,7 @@
   }
 
   @media (min-width: 48rem) {
-    .lf-prog-pin {
+    .lf-prog-pila {
       display: none;
     }
 
@@ -3492,16 +3756,19 @@
     }
   }
 
-  .lf-ppin__progreso {
+  .lf-pstack {
+    display: grid;
+    gap: 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lf-pstack__fin {
     display: none;
   }
 
-  .lf-ppin__cartas {
-    display: grid;
-    gap: 3rem;
-  }
-
-  .lf-ppin__foto {
+  .lf-pstack__foto {
     position: relative;
     isolation: isolate;
     aspect-ratio: 4 / 5;
@@ -3510,226 +3777,167 @@
     background: var(--lf-char);
   }
 
-  .lf-ppin__foto--regalo {
+  .lf-pstack__foto--regalo {
     aspect-ratio: 4 / 3;
   }
 
-  .lf-ppin__foto img {
+  .lf-pstack__foto img {
     object-fit: cover;
   }
 
-  .lf-ppin__foto::after {
+  .lf-pstack__foto::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(to top, rgb(9 9 9 / 0.58), transparent 44%);
   }
 
-  .lf-ppin__texto {
+  .lf-pstack__texto {
     padding-top: 1.1rem;
   }
 
   @media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
-    .lf-ppin {
-      /* Una pantalla fija + ~80 svh de scroll por capítulo. */
-      --lf-cap-scroll: 80svh;
-      height: calc(100vh + var(--lf-cap-scroll) * 4);
-      height: calc(100svh + var(--lf-cap-scroll) * 4);
-      view-timeline: --lf-pista block;
+    .lf-pstack {
+      /* Cada tarjeta se pega a --lf-top + k × --lf-paso; las anteriores asoman
+         ese paso por arriba. Todas terminan en la misma línea inferior. */
+      --lf-top: 0.9rem;
+      --lf-paso: 0.85rem;
+      --lf-pie: 1rem;
+      gap: 1.25rem;
     }
 
-    .lf-ppin__escena {
+    .lf-pstack__item {
+      --arriba: calc(var(--lf-top) + var(--k) * var(--lf-paso));
       position: sticky;
-      top: 0;
-      height: 100vh;
-      height: 100svh;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      padding-block: 1rem 1.1rem;
-      box-sizing: border-box;
+      top: var(--arriba);
+      view-timeline: var(--tl) block;
     }
 
-    .lf-ppin__progreso {
-      flex: none;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .lf-ppin__nums {
-      display: grid;
-      min-width: 4.6em;
-      font-family: var(--lf-num);
-      font-size: 0.8125rem;
-      letter-spacing: 0.02em;
-      color: var(--lf-mist);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .lf-ppin__n {
-      grid-area: 1 / 1;
-      opacity: 0;
-    }
-
-    .lf-ppin__barra {
-      flex: 1;
-      height: 1px;
-      background: var(--lf-line);
-      overflow: hidden;
-    }
-
-    .lf-ppin__barra i {
+    /* Cola de scroll al final: la última tarjeta se lee un rato antes de que
+       la pila entera suba y se vaya. */
+    .lf-pstack__fin {
       display: block;
-      height: 100%;
-      background: var(--lf-paper);
-      transform-origin: left;
-      transform: scaleX(var(--lf-p, 0));
+      height: 28svh;
+      pointer-events: none;
     }
 
-    .lf-ppin__cartas {
-      flex: 1;
-      min-height: 0;
-      grid-template-rows: minmax(0, 1fr);
-      gap: 0;
-    }
-
-    .lf-ppin__cap {
-      grid-area: 1 / 1;
-      min-height: 0;
+    .lf-pstack__card {
       display: flex;
       flex-direction: column;
+      height: calc(100vh - var(--arriba) - var(--lf-pie));
+      height: calc(100svh - var(--arriba) - var(--lf-pie));
+      box-sizing: border-box;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #131313;
+      box-shadow:
+        0 0 0 1px var(--lf-line-strong),
+        0 -14px 28px -10px rgb(0 0 0 / 0.7);
+      transform-origin: 50% 0;
+      will-change: transform;
+    }
+
+    /* Velo que oscurece la tarjeta cuando otra se le apila encima. */
+    .lf-pstack__card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: #000;
+      border-radius: inherit;
       opacity: 0;
-      will-change: transform, opacity;
+      pointer-events: none;
     }
 
-    .lf-ppin__foto,
-    .lf-ppin__foto--regalo {
+    .lf-pstack__card {
+      position: relative;
+    }
+
+    .lf-pstack__foto,
+    .lf-pstack__foto--regalo {
       flex: 1 1 0;
-      min-height: 6rem;
+      min-height: 5.5rem;
       aspect-ratio: auto;
+      border-radius: 0;
     }
 
-    .lf-ppin__texto {
+    .lf-pstack__texto {
       flex: none;
-      padding-top: 0.9rem;
+      padding: 0.95rem 1.1rem 1.1rem;
     }
 
-    .lf-ppin__texto .lf-body {
+    .lf-pstack__texto .lf-body {
       font-size: 0.9375rem;
       line-height: 1.5;
     }
 
     /* Capítulo de regalos: más texto, así que las fichas se compactan para que
        entre en pantallas bajas sin cortar nada. */
-    .lf-ppin__texto .lf-regalos {
-      margin-top: 0.8rem;
-      gap: 0.55rem;
+    .lf-pstack__texto .lf-regalos {
+      margin-top: 0.7rem;
+      gap: 0.5rem;
     }
 
-    .lf-ppin__texto .lf-regalo-tarjeta {
-      padding: 3.1rem 3rem 0.8rem 1rem;
+    .lf-pstack__texto .lf-regalo-tarjeta {
+      padding: 2.9rem 2.75rem 0.7rem 0.95rem;
     }
 
-    .lf-ppin__texto .lf-regalo-tarjeta__tag {
-      top: 0.7rem;
+    .lf-pstack__texto .lf-regalo-tarjeta__tag {
+      top: 0.65rem;
     }
 
-    .lf-ppin__texto .lf-regalo-tarjeta__titulo {
-      font-size: 1.2rem;
+    .lf-pstack__texto .lf-regalo-tarjeta__titulo {
+      font-size: 1.15rem;
     }
 
-    .lf-ppin__texto .lf-regalo-tarjeta .lf-body {
-      margin-top: 0.35rem;
-      font-size: 0.875rem;
-      line-height: 1.4;
+    .lf-pstack__texto .lf-regalo-tarjeta .lf-body {
+      margin-top: 0.3rem;
+      font-size: 0.84375rem;
+      line-height: 1.38;
     }
 
-    /* Con soporte: scroll-driven en CSS. Cada tarjeta recorre las mismas
-       claves sobre su propio tramo (80 svh centrados en su capítulo): entra en
-       el primer cuarto, queda quieta la mitad y sale en el último cuarto. La
-       que sale termina justo cuando la siguiente empieza a entrar: nunca se
-       superponen dos capítulos. */
+    /* Con soporte: scroll-driven en CSS. La tarjeta k usa la view-timeline de
+       la k+1: de que la siguiente asoma por abajo (cover 0) hasta que llega a
+       su lugar (le falta 100svh − su top pegado de recorrido). */
     @supports (animation-timeline: view()) {
-      .lf-ppin__cap {
-        animation: lf-pin-cap linear both;
-        animation-timeline: --lf-pista;
-        animation-range: cover calc(60svh + var(--lf-cap-scroll) * var(--k)) cover calc(140svh + var(--lf-cap-scroll) * var(--k));
+      .lf-pstack__item:not([data-ultimo]) .lf-pstack__card {
+        --siguiente: calc(var(--lf-top) + (var(--k) + 1) * var(--lf-paso));
+        animation: lf-pila-baja linear both;
+        animation-timeline: var(--tl-sig);
+        animation-range: cover 0px cover calc(100svh - var(--siguiente));
       }
 
-      .lf-ppin__n {
-        animation: lf-pin-num linear both;
-        animation-timeline: --lf-pista;
-        animation-range: cover calc(60svh + var(--lf-cap-scroll) * var(--k)) cover calc(140svh + var(--lf-cap-scroll) * var(--k));
+      .lf-pstack__item:not([data-ultimo]) .lf-pstack__card::after {
+        animation: lf-pila-velo linear both;
+        animation-timeline: var(--tl-sig);
+        animation-range: cover 0px cover calc(100svh - var(--siguiente));
       }
 
-      .lf-ppin__barra i {
-        animation: lf-pin-barra linear both;
-        animation-timeline: --lf-pista;
-        animation-range: cover 100svh cover calc(100% - 100svh);
-      }
-
-      @keyframes lf-pin-cap {
-        0% {
-          opacity: 0;
-          transform: translateY(2.5rem) scale(0.97);
-        }
-        25%,
-        75% {
-          opacity: 1;
-          transform: none;
-        }
-        100% {
-          opacity: 0;
-          transform: translateY(-2.5rem) scale(0.97);
-        }
-      }
-
-      @keyframes lf-pin-num {
-        0% {
-          opacity: 0;
-          transform: translateY(0.7em);
-        }
-        25%,
-        75% {
-          opacity: 1;
-          transform: none;
-        }
-        100% {
-          opacity: 0;
-          transform: translateY(-0.7em);
-        }
-      }
-
-      @keyframes lf-pin-barra {
-        from {
-          transform: scaleX(0.05);
-        }
+      @keyframes lf-pila-baja {
         to {
-          transform: scaleX(1);
+          transform: scale(0.93);
+        }
+      }
+
+      @keyframes lf-pila-velo {
+        to {
+          opacity: 0.55;
         }
       }
     }
 
-    /* Sin soporte: --lf-p (0 a 1) lo escribe ProgramaPin con rAF. d = distancia
-       en capítulos entre la tarjeta y el punto actual. */
+    /* Sin soporte: --p (0 a 1) lo escribe ProgramaPila con rAF en cada <li>. */
     @supports not (animation-timeline: view()) {
-      .lf-ppin {
-        --lf-p: 0;
+      .lf-pstack__item {
+        --p: 0;
       }
 
-      .lf-ppin__cap,
-      .lf-ppin__n {
-        --d: calc(var(--k) - var(--lf-p) * 4);
-        opacity: clamp(0, calc(2 - 4 * max(var(--d), var(--d) * -1)), 1);
+      .lf-pstack__card {
+        transform: scale(calc(1 - var(--p) * 0.07));
       }
 
-      .lf-ppin__cap {
-        transform: translateY(clamp(-2.5rem, calc(var(--d) * 2.5rem), 2.5rem));
-      }
-
-      .lf-ppin__n {
-        transform: translateY(clamp(-0.7em, calc(var(--d) * 0.7em), 0.7em));
+      .lf-pstack__card::after {
+        opacity: calc(var(--p) * 0.55);
       }
     }
   }

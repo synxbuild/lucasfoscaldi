@@ -58,7 +58,7 @@ export const EVENTO = {
 } as const;
 
 export const META = {
-  title: "Masterclass gratuita · Cómo superar los USD 10.000 mensuales con pocos clientes",
+  title: "Masterclass gratuita · Cómo superar los USD 10.000/mes con pocos clientes",
   description:
     "Clase en vivo y gratuita con Lucas Foscaldi, martes 15 de diciembre a las 19 h (Argentina): el modelo del Director de Marca Personal.",
 };
@@ -71,12 +71,20 @@ export const CTA = {
 
 export const HERO = {
   marca: "Lucas Foscaldi",
-  /** H1. Las partes con `enfasis` van en itálica; `cifra` es el elemento tipográfico dominante. */
+  /**
+   * H1. Se lee de corrido: "Cómo superar los USD 10.000/mes trabajando con
+   * pocos clientes como Director de Marca Personal". (Redacción anterior, por
+   * si el cliente la quiere de vuelta: "…los USD 10.000 mensuales trabajando…",
+   * con mensual: "mensuales".) Está partido en piezas
+   * para que cada variante de la promesa (data-promesa en el hero) pueda
+   * componerlas distinto; el orden del DOM es siempre el de la frase.
+   */
   titulo: {
     antes: "Cómo superar los",
-    cifra: "USD 10.000",
-    /** Dos líneas: "mensuales trabajando" / "con pocos clientes como". */
-    medio: ["mensuales trabajando", "con pocos clientes como"],
+    usd: "USD",
+    cifra: "10.000",
+    mensual: "/mes",
+    resto: "trabajando con pocos clientes como",
     enfasis: "Director de Marca Personal",
   },
 };
@@ -103,7 +111,8 @@ export const REGISTRO = {
     /* La hora se muestra rotando por país (HoraPaises); este valor es el texto base. */
     { clave: "hora", etiqueta: "Hora", valor: "19 h · Argentina" },
     { clave: "formato", etiqueta: "Formato", valor: "Clase en vivo" },
-    { clave: "acceso", etiqueta: "Acceso", valor: "100% gratuito · Te llega por email" },
+    /* "nota" va en una segunda línea (más chica) en celular y en la misma línea, tras un "·", en escritorio. */
+    { clave: "acceso", etiqueta: "Acceso", valor: "100% gratuito", nota: "Te llega por email" },
   ],
   /** Hora de la clase en cada país (lista completa para lectores de pantalla). */
   horaPaisesAria: "Hora de la clase por país",
@@ -251,12 +260,10 @@ export const TIRA = {
   /** H2 completo: "4 años viajando por el mundo como Director de Marca Personal". */
   titulo: { antes: "4 años viajando por el mundo como", enfasis: "Director de Marca Personal" },
   alt: "Lucas Foscaldi trabajando con clientes y marcas personales en distintos países.",
-  control: {
-    pausar: "Pausar",
-    seguir: "Seguir",
-    pausarAria: "Pausar la galería de fotos",
-    seguirAria: "Reanudar la galería de fotos",
-    ayuda: "Deslizá para ver más",
+  /** Nombre accesible de la galería (no hay botón visible: se opera con teclado sobre la galería). */
+  aria: {
+    movimiento: "Galería de viajes en movimiento. Enter o espacio para pausar.",
+    pausa: "Galería de viajes en pausa. Enter o espacio para reanudar; flechas izquierda y derecha para moverla.",
   },
 };
 
