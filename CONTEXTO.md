@@ -464,15 +464,14 @@ sin scroll horizontal. Falta probar el arrastre con un dedo real en iPhone.
 
 ### Promesa del hero, CTAs, popup, banderas y pila (2026-12-12, tarde)
 
-- **Promesa del hero en 3 variantes** (provisorio, el cliente elige): `?promesa=a|b|c`
-  (un efecto de cliente, `PromesaVariante.tsx`, copia el valor a `data-promesa` del
-  hero; la página sigue estática; por defecto A). Texto: "Cómo superar los USD
-  10.000/mes trabajando con pocos clientes como Director de Marca Personal"
-  (antes decía "mensuales"; la redacción vieja queda en un comentario de
-  `content.ts`). A: todo en Cormorant, cifra ~2,4×. B: lockup con la cifra en
-  Helvetica, USD arriba a la izquierda y /mes sobre la base. C: oración en
-  minúsculas con la cifra destacada. Al elegir, borrar `PromesaVariante.tsx` y los
-  bloques `[data-promesa]` que no ganen en `landing.css`. El título SEO usa "/mes".
+- **Promesa del hero:** se probaron 3 variantes (A: todo en Cormorant con la
+  cifra ~2,4×; B: lockup con la cifra en Helvetica; C: oración en minúsculas) y
+  el cliente eligió la **C**: titular serif en minúsculas que se lee de corrido,
+  con "USD 10.000/mes" destacado por tamaño (1,55×) y trazo, sin partirse. Texto:
+  "Cómo superar los USD 10.000/mes trabajando con pocos clientes como Director de
+  Marca Personal" (antes decía "mensuales"; la redacción vieja queda en un
+  comentario de `content.ts`). El título SEO usa "/mes". Se borraron las
+  variantes A y B y el selector `?promesa=`.
 - **CTAs:** el del hero es un `<a href="#registro">` con scroll suave (instantáneo
   con reduced-motion) y foco al título del formulario (no a un campo: no abre el
   teclado). Los demás abren el popup.

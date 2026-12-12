@@ -639,6 +639,26 @@
     gap: 0.55rem;
   }
 
+  /* Barra superior del hero: fecha y "En vivo" con aire entre sí (antes iban
+     pegados: "DICIEMBRE● EN VIVO"). En celular: "● EN VIVO · 15 DIC". */
+  .lf-hero__evento {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  .lf-hero__evento-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-left: -0.7rem;
+  }
+
+  .lf-hero__evento-mini::before {
+    content: "·";
+    opacity: 0.7;
+  }
+
   .lf-live::before {
     content: "";
     width: 7px;
@@ -919,12 +939,9 @@
   }
 
   /* ───────────── Promesa del hero (H1) ─────────────
-     Tres composiciones de la MISMA frase, elegibles con data-promesa="a|b|c"
-     en .lf-hero (?promesa= la cambia, ver PromesaVariante.tsx; por defecto A).
-     El DOM es siempre el orden de la frase:
+     El DOM es el orden de la frase:
        antes · [USD · cifra · /mes] · resto · énfasis manuscrito.
-     --s es el tamaño de la línea base; todo lo demás va en em para que las
-     tres variantes escalen igual. El tope por svh mantiene el CTA en la
+     --s es el tamaño de la línea base; todo lo demás va en em. El tope por svh mantiene el CTA en la
      primera pantalla. */
   .lf-titular {
     --lf-serif-txt: var(--font-lf-display), Georgia, serif;
@@ -996,130 +1013,17 @@
     }
   }
 
-  /* ── A · Editorial unificada ──
-     Todo en Cormorant, cifra incluida (cifras alineadas a la altura de las
-     capitales, no las "antiguas" de Cormorant). La cifra va a ~2,1 veces la
-     línea y comparte renglón con USD y MENSUALES, sobre la misma base. */
-  .lf-hero[data-promesa="a"] .lf-titular__cifra {
-    margin-block: 0.28em 0.3em;
-  }
-
-  .lf-hero[data-promesa="a"] .lf-titular__usd {
-    margin-right: 0.45em;
-  }
-
-  .lf-hero[data-promesa="a"] .lf-titular__mensual {
-    margin-left: 0.06em;
-    font-size: 1.2em;
-    opacity: 0.88;
-  }
-
-  .lf-hero[data-promesa="a"] .lf-cifra {
-    font-size: 2.45em;
-    letter-spacing: 0.015em;
-    line-height: 1;
-    -webkit-text-stroke: 0.5px var(--lf-paper);
-  }
-
-  .lf-hero[data-promesa="a"] .lf-cifra__punto,
-  .lf-hero[data-promesa="c"] .lf-cifra__punto {
+  /* Punto de miles en Cormorant: del mismo peso y tamaño que los dígitos. */
+  .lf-hero .lf-cifra__punto {
     font-size: 1em;
     font-weight: inherit;
     margin-inline: 0.02em 0.01em;
   }
 
-  .lf-hero[data-promesa="a"] .lf-titular__resto {
-    max-width: 20em;
-  }
-
-  /* ── B · Lockup ──
-     Cifra en Helvetica a ~2,3 veces la línea; USD y MENSUALES apilados y
-     chicos a su derecha, uno a la altura del borde superior de la cifra y el
-     otro sobre su base. Las líneas de arriba y abajo toman el ancho del lockup
-     (contain: inline-size: no empujan al contenedor, que mide lo que el
-     lockup). */
-  .lf-hero[data-promesa="b"] .lf-titular {
-    --s: min(4.7vw, calc((100vw - 2 * var(--lf-gutter)) / 19), 2.9svh);
-    display: grid;
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-    row-gap: 0.7em;
-    justify-items: stretch;
-  }
-
-  .lf-hero[data-promesa="b"] .lf-titular__antes,
-  .lf-hero[data-promesa="b"] .lf-titular__resto {
-    contain: inline-size;
-  }
-
-  .lf-hero[data-promesa="b"] .lf-titular__antes {
-    text-align: justify;
-    text-align-last: justify;
-    letter-spacing: 0.2em;
-    word-spacing: -0.05em;
-    margin-right: -0.2em;
-  }
-
-  /* El manuscrito es más ancho que el lockup: no cuenta para el ancho del
-     contenedor y se centra desbordando parejo a ambos lados. */
-  .lf-hero[data-promesa="b"] .lf-titular__enfasis {
-    contain: inline-size;
-    display: flex;
-    justify-content: center;
-    white-space: nowrap;
-  }
-
-  .lf-hero[data-promesa="b"] .lf-titular__cifra {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    grid-template-rows: 1fr 1fr;
-    justify-content: center;
-    column-gap: 0.12em;
-    align-items: stretch;
-  }
-
-  .lf-hero[data-promesa="b"] .lf-cifra {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    font-family: var(--lf-num);
-    font-size: 3em;
-    line-height: 0.8;
-    letter-spacing: -0.035em;
-    font-weight: 400;
-    padding-block: 0.04em 0;
-    align-self: center;
-  }
-
-  /* USD arriba a la izquierda (a la altura del borde superior de la cifra) y
-     /mes sobre su base, a la derecha: se lee en orden, de izquierda a derecha. */
-  .lf-hero[data-promesa="b"] .lf-titular__usd {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: start;
-    margin-top: 0.1em;
-    margin-right: 0.28em;
-    font-size: 0.8em;
-    line-height: 1;
-    letter-spacing: 0.2em;
-  }
-
-  .lf-hero[data-promesa="b"] .lf-titular__mensual {
-    grid-column: 3;
-    grid-row: 2;
-    align-self: end;
-    margin-bottom: 0.12em;
-    margin-left: 0.18em;
-    font-family: var(--lf-num);
-    font-size: 1.05em;
-    line-height: 1;
-    letter-spacing: 0;
-  }
-
-  /* ── C · Oración en minúsculas ──
-     Un titular serif más grande que se lee de corrido; la cifra se destaca
-     por tamaño y trazo dentro de la misma oración, no como bloque aparte. */
-  .lf-hero[data-promesa="c"] .lf-titular {
+  /* Oración en minúsculas (la variante C, elegida por el cliente): un titular
+     serif que se lee de corrido; la cifra se destaca por tamaño y trazo
+     dentro de la misma oración, no como bloque aparte. */
+  .lf-hero .lf-titular {
     --s: min(7.8vw, calc((100vw - 2 * var(--lf-gutter)) / 12.2), 4.5svh);
     display: block;
     text-transform: none;
@@ -1129,46 +1033,50 @@
   }
 
   @media (min-width: 48rem) {
-    .lf-hero[data-promesa="c"] .lf-titular {
+    .lf-hero .lf-titular {
       --s: min(clamp(1.5rem, 3.4vw, 3.6rem), 5svh);
     }
   }
 
-  .lf-hero[data-promesa="c"] .lf-titular__antes,
-  .lf-hero[data-promesa="c"] .lf-titular__resto,
-  .lf-hero[data-promesa="c"] .lf-titular__usd,
-  .lf-hero[data-promesa="c"] .lf-titular__mensual {
+  .lf-hero .lf-titular__antes,
+  .lf-hero .lf-titular__resto,
+  .lf-hero .lf-titular__usd,
+  .lf-hero .lf-titular__mensual {
     display: inline;
   }
 
   /* "USD 10.000/mes" nunca se parte: es el núcleo de la oración. */
-  .lf-hero[data-promesa="c"] .lf-titular__cifra {
+  .lf-hero .lf-titular__cifra {
     display: inline-block;
     white-space: nowrap;
   }
 
-  .lf-hero[data-promesa="c"] .lf-titular__usd {
-    font-size: 0.62em;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    vertical-align: 0.14em;
-    margin-right: 0.1em;
+  /* "USD" y "/mes" con la misma letra, tamaño y espaciado que el resto de la
+     oración ("Cómo superar los…"): solo la cifra se destaca. */
+  .lf-hero .lf-titular__usd {
+    font-size: 1em;
+    letter-spacing: inherit;
+    text-transform: none;
+    vertical-align: baseline;
+    margin-right: 0.18em;
   }
 
-  .lf-hero[data-promesa="c"] .lf-titular__mensual {
-    font-size: 0.62em;
-    opacity: 0.9;
-    margin-left: 0.08em;
+  .lf-hero .lf-titular__mensual {
+    font-size: 1em;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    opacity: 1;
+    margin-left: 0.04em;
   }
 
-  .lf-hero[data-promesa="c"] .lf-cifra {
+  .lf-hero .lf-cifra {
     font-size: 1.55em;
     line-height: 0.9;
     letter-spacing: 0;
     -webkit-text-stroke: 0.6px var(--lf-paper);
   }
 
-  .lf-hero[data-promesa="c"] .lf-titular__enfasis {
+  .lf-hero .lf-titular__enfasis {
     margin-top: 0.3em;
   }
 

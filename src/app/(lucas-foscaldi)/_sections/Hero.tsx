@@ -5,7 +5,6 @@ import { Horarios } from "../_components/Horarios";
 import { CifraContador } from "../_components/CifraContador";
 import { Grano } from "../_components/Grano";
 import { Escrito } from "../_components/Escrito";
-import { PromesaVariante } from "../_components/PromesaVariante";
 import { VideoVsl } from "../_components/VideoVsl";
 import escena from "../_assets/escena-estudio.webp";
 import escenaMovil from "../_assets/capitulo-regalos.webp";
@@ -35,8 +34,7 @@ export function Hero() {
   const t = HERO.titulo;
   const fondo = fondoHero();
   return (
-    <section className="lf-hero" data-promesa="a" aria-label="Presentación de la masterclass">
-      <PromesaVariante />
+    <section className="lf-hero" aria-label="Presentación de la masterclass">
       <div className="lf-hero__bg" aria-hidden="true">
         <picture>
           <source media="(max-width: 767px)" srcSet={fondo.movil} sizes="100vw" />
@@ -51,10 +49,8 @@ export function Hero() {
           <p className="lf-wordmark">{HERO.marca}</p>
           <p className="lf-hero__evento lf-label">
             <span className="hidden sm:inline">{EVENTO.fechaCorta}</span>
-            <span className="lf-live !text-[var(--lf-paper)]">
-              {EVENTO.modalidad}
-              <span className="sm:hidden"> · {EVENTO.fechaMini}</span>
-            </span>
+            <span className="lf-live !text-[var(--lf-paper)]">{EVENTO.modalidad}</span>
+            <span className="lf-hero__evento-mini sm:hidden">{EVENTO.fechaMini}</span>
           </p>
         </div>
       </div>

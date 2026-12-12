@@ -76,8 +76,8 @@ export const HERO = {
    * pocos clientes como Director de Marca Personal". (Redacción anterior, por
    * si el cliente la quiere de vuelta: "…los USD 10.000 mensuales trabajando…",
    * con mensual: "mensuales".) Está partido en piezas
-   * para que cada variante de la promesa (data-promesa en el hero) pueda
-   * componerlas distinto; el orden del DOM es siempre el de la frase.
+   * para componer la cifra ("USD 10.000/mes") dentro de la oración; el orden
+   * del DOM es siempre el de la frase.
    */
   titulo: {
     antes: "Cómo superar los",
